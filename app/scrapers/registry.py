@@ -104,5 +104,10 @@ def all_scrapers(broker_sites: Path | None = None, readme: Path | None = None) -
     return list(_load(broker_sites or paths.BROKER_SITES, readme or paths.README))
 
 
+@lru_cache(maxsize=4)
+def _index(broker_sites: Path, readme: Path) -> dict:
+    return {s.slug: s for s in _load(broker_sites, readme)}
+
+
 def get(slug: str) -> ScraperInfo | None:
-    return next((s for s in all_scrapers() if s.slug == slug), None)
+    return _index(paths.BROKER_SITES, paths.README).get(slug)

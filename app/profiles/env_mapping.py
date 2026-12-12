@@ -24,13 +24,24 @@ FIELD_LABELS = {
 _ALWAYS_BLANK = ["TWO_CAPTCHA_API_KEY", "2CAPTCHA_API_KEY", "REQUEST_DETAILS"]
 
 
+_found_chromium = ""  # last browser found by the PATH / common-location search
+
+
 def find_chromium() -> str:
     """An existing CHROMIUM_LOCATION, else the first Chrome/Chromium found on PATH or in common
     install paths (including snap, which is often missing from a GUI-launched PATH). "" if none."""
-    import shutil
     configured = os.environ.get("CHROMIUM_LOCATION", "")
     if configured and os.path.exists(configured):
         return configured
+    global _found_chromium
+    if _found_chromium and os.path.exists(_found_chromium):
+        return _found_chromium
+    _found_chromium = _search_chromium()
+    return _found_chromium
+
+
+def _search_chromium() -> str:
+    import shutil
     for name in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "chrome"):
         if shutil.which(name):
             return shutil.which(name)
@@ -92,14 +103,16 @@ def profile_to_env(data: dict, *, dry_run: bool, delete: bool, headless: bool,
 def import_dotenv(path) -> dict:
     """Read a .env file into a profile dict (quoted values and trailing comments handled)."""
     out = {}
-    for line in open(path, encoding="utf-8"):
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    for line in lines:
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         k, v = line.split("=", 1)
         k = k.strip()
         v = v.strip()
-        if v[:1] in "\"'" and v.count(v[0]) >= 2:
+        if v and v[0] in "\"'" and v.count(v[0]) >= 2:
             v = v[1:v.index(v[0], 1)]
         else:
             v = v.split(" #")[0].strip()

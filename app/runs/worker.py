@@ -44,8 +44,10 @@ def create_run(profile: Profile, *, dry_run=True, only_slugs=None, selected_slug
                                     captcha_mode=profile.captcha_mode, only_slugs=only_slugs, show_scraper=show_scraper,
                                     debug_solve=debug_solve)
     infos = registry.all_scrapers()
-    if only_slugs:
-        infos = [i for i in infos if i.slug in set(only_slugs)]
+    only = set(only_slugs or ())
+    picked_set = set(selected_slugs) if selected_slugs is not None else None
+    if only:
+        infos = [i for i in infos if i.slug in only]
     reasons = {i.slug: skip_reason(i, rights, run.captcha_mode) for i in infos}
     runnable = [i for i in infos if not reasons[i.slug]]
     skipped = [i for i in infos if reasons[i.slug]]
@@ -56,7 +58,7 @@ def create_run(profile: Profile, *, dry_run=True, only_slugs=None, selected_slug
     rows = []
     for n, i in enumerate(runnable):
         dup = i.slug in sent_before
-        picked = (i.slug in set(selected_slugs)) if selected_slugs is not None else not dup
+        picked = (i.slug in picked_set) if picked_set is not None else not dup
         rows.append(SiteRunStatus(run=run, slug=i.slug, display_name=i.display_name, order=n, needs_human=i.needs_human,
                                   fields_available=fields, selected=picked, duplicate=dup,
                                   note="Already sent in an earlier run. Tick it to send again." if dup and not picked else ""))
@@ -73,18 +75,20 @@ def _rights(run: ScraperRun) -> list:
 
 def _wait_for_user(site: SiteRunStatus, prompt: str, kind: str):
     cs = CaptchaSession.objects.create(site_run=site, kind=kind, prompt=prompt)
-    SiteRunStatus.objects.filter(pk=site.pk).update(status="waiting_captcha")
+    SiteRunStatus.objects.filter(pk=site.pk).update(status="waiting_captcha", updated_at=timezone.now())
     deadline = time.monotonic() + runner.WAIT_LIMIT_SECONDS
     while time.monotonic() < deadline:
         cs.refresh_from_db()
         if cs.status == "answered":
-            SiteRunStatus.objects.filter(pk=site.pk).update(status="in_progress")
+            SiteRunStatus.objects.filter(pk=site.pk).update(status="in_progress", updated_at=timezone.now())
             return cs.answer
         if cs.status == "gave_up":  # "Cannot complete": the runner stops the scraper and the run moves on
             return None
         if ScraperRun.objects.filter(pk=site.run_id, cancel_requested=True).exists() or \
                 SiteRunStatus.objects.filter(pk=site.pk, skip_requested=True).exists():
-            break
+            cs.status = "cancelled"  # the user cancelled/skipped while it waited: not a timeout
+            cs.save(update_fields=["status"])
+            return None
         time.sleep(0.5)
     cs.status = "timed_out"
     cs.save(update_fields=["status"])
@@ -122,6 +126,7 @@ def _process_run(run_id: int) -> None:
             site.status, site.note = "skipped", "Scraper no longer exists."
             site.save()
             continue
+        created = False
         if not run.dry_run:
             _, created = SubmittedRequest.objects.get_or_create(slug=site.slug, defaults={"run_id": run.id})
             if not created and not site.duplicate:  # (a ticked duplicate is the user's explicit choice)
@@ -163,10 +168,14 @@ def _process_run(run_id: int) -> None:
         finally:
             livecapture.unregister(site.pk)
         site.status, site.note, site.warnings = result.status, result.note, result.warnings
+        if created and result.status != "completed":  # nothing was sent: do not block a retry as "already submitted"
+            SubmittedRequest.objects.filter(slug=site.slug, run_id=run.id).delete()
         if no_human and run.captcha_mode != "skip" and site.status == "skipped" and "Needs a human" in site.note:
             site.note = "Needs a human step (CAPTCHA); solving is turned off for this debug run."
         if run.dry_run and site.status == "completed":
             site.note = (site.note + " " if site.note else "") + NOT_SUBMITTED
+        if site.captchas.filter(status="cancelled").exists() and result.note == "no answer received":
+            site.note = "cancelled"
         if SiteRunStatus.objects.filter(pk=site.pk, skip_requested=True).exists():
             site.status, site.note = "skipped", "Skipped by you (debug) while it was running."
         elif site.captchas.filter(status="gave_up").exists():
@@ -195,7 +204,8 @@ def _pause_for_browser_failures(run_id: int, sites: list[SiteRunStatus]) -> None
     processes, no memory), not the sites. Stop instead of failing every remaining site, and put the failed
     sites back so Resume retries them."""
     for s in sites:
-        SiteRunStatus.objects.filter(pk=s.pk).update(status="pending", note="", started_at=None, finished_at=None)
+        SiteRunStatus.objects.filter(pk=s.pk).update(status="pending", note="", started_at=None, finished_at=None,
+                                                      updated_at=timezone.now())
     ScraperRun.objects.filter(pk=run_id).update(status="paused", pause_requested=False, pause_note=(
         f"Chromium would not start {len(sites)} times in a row, so the run was paused instead of failing the "
         "remaining sites. Check free space in /tmp (df -h /tmp) and for leftover browsers (pkill -f chromium), "
@@ -242,8 +252,8 @@ def abandon_run(run_id: int) -> None:
     run = ScraperRun.objects.filter(pk=run_id).exclude(status__in=["complete", "cancelled"]).first()
     if run:  # paused, or no live worker (app restarted / thread gone)
         SiteRunStatus.objects.filter(run=run, status__in=["in_progress", "waiting_captcha"]).update(
-            status="failed", note="Run abandoned.")
-        SiteRunStatus.objects.filter(run=run, status="pending").update(status="skipped", note="Run abandoned.")
+            status="failed", note="Run abandoned.", updated_at=timezone.now())
+        SiteRunStatus.objects.filter(run=run, status="pending").update(status="skipped", note="Run abandoned.", updated_at=timezone.now())
         run.status, run.finished_at, run.pause_note = "cancelled", timezone.now(), ""
         run.save(update_fields=["status", "finished_at", "pause_note"])
     debuglog.write_run(run_id)
@@ -253,7 +263,7 @@ def recover_interrupted() -> None:
     """On launch: rows left in progress failed; a run left 'running' by a closed app comes back *paused*
     (not restarted on its own), so the user can resume it or abandon it before any browser opens."""
     SiteRunStatus.objects.filter(status__in=["in_progress", "waiting_captcha"]).update(
-        status="failed", note="Interrupted (app was closed during this site).")
+        status="failed", note="Interrupted (app was closed during this site).", updated_at=timezone.now())
     ScraperRun.objects.filter(status="running").update(
         status="paused", pause_requested=False,
         pause_note="The app was closed while this run was in progress. Resume to continue, or abandon it.")

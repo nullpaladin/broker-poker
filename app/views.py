@@ -103,7 +103,7 @@ def summary(request):
         dry = request.POST.get("mode") != "live"
         if not dry and request.POST.get("confirm_live") != "on":
             return redirect("summary")
-        active = ScraperRun.objects.filter(status="running").order_by("-id").first()
+        active = ScraperRun.objects.filter(status__in=["running", "paused"]).order_by("-id").first()
         if active:  # one run at a time: a double click / reload must not start a second browser fleet
             return redirect("run", run_id=active.id)
         only = [s.strip() for s in request.POST.get("only", "").split(",") if s.strip()] or None
@@ -197,7 +197,8 @@ def export_profile(request):
             runs = [{"id": r.id, "dry_run": r.dry_run, "status": r.status, "started": str(r.started_at),
                      "sites": [{"slug": s.slug, "status": s.status, "note": s.note, "rights": s.rights_used,
                                 "fields": s.fields_available} for s in r.sites.all()]}
-                    for r in ScraperRun.objects.filter(status__in=["complete", "cancelled"])]
+                    for r in ScraperRun.objects.filter(status__in=["complete", "cancelled"])
+                    if run_id == "all" or str(r.id) == run_id]
         _, logs = _export_logs(run_id)
         blob = bundle.export_bundle({"profile": profile.data, "settings": {
             "delete_enabled": profile.delete_enabled, "rights": profile.active_rights(),
@@ -217,6 +218,9 @@ def import_profile(request):
         blob = request.FILES["file"].read(20_000_000)
         try:
             doc = bundle.import_bundle(blob, request.POST.get("password") or None)
+            if not isinstance(doc, dict) or not isinstance(doc.get("profile"), dict) \
+                    or not isinstance(doc.get("settings", {}), dict):
+                raise bundle.BundleError("The export could not be read.")
             p = Profile.current()
             p.data = doc["profile"]
             st = doc.get("settings", {})
@@ -277,7 +281,7 @@ def dev_live_demo(request):
     without a real (submitting) run, since practice runs return before the CAPTCHA step."""
     if not os.environ.get("BROKER_POKER_DEV"):
         raise Http404
-    active = ScraperRun.objects.filter(status="running").order_by("-id").first()
+    active = ScraperRun.objects.filter(status__in=["running", "paused"]).order_by("-id").first()
     if active:
         return redirect("run", run_id=active.id)
     os.environ["BP_DEMO_URL"] = request.build_absolute_uri(reverse("dev_captcha_demo"))

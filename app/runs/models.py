@@ -51,6 +51,6 @@ class CaptchaSession(models.Model):
     site_run = models.ForeignKey(SiteRunStatus, related_name="captchas", on_delete=models.CASCADE)
     kind = models.CharField(max_length=10, default="continue")  # continue | text
     prompt = models.TextField(blank=True)
-    status = models.CharField(max_length=10, default="waiting")  # waiting | answered | gave_up | timed_out
+    status = models.CharField(max_length=10, default="waiting")  # waiting | answered | gave_up | timed_out | cancelled
     answer = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

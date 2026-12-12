@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% block content %}
+{% if active_run %}<div class="card"><strong>Run {{ active_run.id }} is {{ active_run.get_status_display|lower }}.</strong> <a class="btn" href="{% url 'run' run_id=active_run.id %}">Open it</a> <span class="muted">(you can abandon it from there)</span></div>{% endif %}
 <h1>Request your data back from data brokers</h1>
 <p>Broker Poker fills in the privacy-request forms of hundreds of data brokers for you, so you can ask them to <strong>send you a copy of your data</strong>, <strong>stop selling it</strong>, and (optionally) <strong>delete it</strong>. It also helps you email the brokers that only accept email.</p>
 <div class="card"><h2 style="margin-top:0">How it works</h2><ol>
@@ -17,5 +18,7 @@
 <div class="actions"><a class="btn" href="{% url 'step' key='identity' %}">{% if profile.complete %}Edit my details{% else %}Get started{% endif %}</a>
 {% if profile.complete %}<a class="btn secondary" href="{% url 'summary' %}">Go to run</a>{% endif %}
 <a class="btn secondary" href="{% url 'import' %}">Returning user? Import a profile</a></div>
+{% if dev %}<form method="post" action="{% url 'dev_reset' %}" style="margin-top:1rem" onsubmit="return confirm('Delete the saved profile?')">{% csrf_token %}<button class="danger">Developer: reset profile</button></form>
+<form method="post" action="{% url 'dev_live_demo' %}" style="margin-top:.5rem">{% csrf_token %}<button class="secondary">Developer: try the live CAPTCHA view (local demo page)</button></form>{% endif %}
 {% if env_available %}<form method="post" action="{% url 'import_env' %}" style="margin-top:1rem">{% csrf_token %}<button class="secondary">Developer: load profile from .env</button></form>{% endif %}
 {% endblock %}

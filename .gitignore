@@ -7,3 +7,6 @@ package.json
 
 # Local app data
 app/**/__pycache__/
+
+# Per-run debug logs (may contain personal details)
+debug_logs/

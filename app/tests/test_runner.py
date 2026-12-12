@@ -2,6 +2,8 @@ import os
 import time
 from pathlib import Path
 
+import pytest
+
 from app.runs import runner
 
 FX = Path(__file__).parent / "fixtures"
@@ -47,3 +49,32 @@ def test_timeout_kills_process(tmp_path):
     t = time.time()
     r = run("hang_scraper.py", tmp_path, timeout=1)
     assert r.status == "failed" and "timed out" in r.note and time.time() - t < 15
+
+
+def _alive(pid):
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
+    except OSError:
+        return False
+
+
+@pytest.mark.skipif(os.name == "nt", reason="process groups")
+def test_processes_left_behind_by_a_scraper_are_killed(tmp_path):
+    assert run("orphan_scraper.py", tmp_path).status == "completed"
+    pid = int((tmp_path / "orphan.pid").read_text())
+    for _ in range(20):
+        if not _alive(pid):
+            break
+        time.sleep(0.1)
+    assert not _alive(pid)
+
+
+def test_headless_runs_use_a_normal_chrome_user_agent_and_headed_runs_are_untouched(tmp_path):
+    from app.runs.child import HEADLESS_USER_AGENT
+    assert "HeadlessChrome" not in HEADLESS_USER_AGENT and "Chrome/" in HEADLESS_USER_AGENT
+    r = runner.run_scraper(FX / "ua_scraper.py", {**ENV, "BP_HEADLESS": "1"}, tmp_path / "h", no_human=False, timeout=20, on_wait=lambda p, k: "")
+    assert HEADLESS_USER_AGENT in r.log_tail
+    r = runner.run_scraper(FX / "ua_scraper.py", {**ENV, "BP_HEADLESS": "1", "BROKER_POKER_USER_AGENT": "X/1"}, tmp_path / "o", no_human=False, timeout=20, on_wait=lambda p, k: "")
+    assert "--user-agent=X/1" in r.log_tail
+    r = runner.run_scraper(FX / "ua_scraper.py", {**ENV, "BP_HEADLESS": "0"}, tmp_path / "w", no_human=False, timeout=20, on_wait=lambda p, k: "")
+    assert "UA_ARGS []" in r.log_tail

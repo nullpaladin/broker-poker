@@ -2,6 +2,7 @@
 <p>Save your details so you can restore them later (e.g. next time you run the app). The file is encrypted with a password you choose.</p>
 {% if error %}<p class="err">{{ error }}</p>{% endif %}
 <form method="post">{% csrf_token %}{% if run_id %}<input type="hidden" name="run_id" value="{{ run_id }}"><p class="muted">Includes the history of your runs.</p>{% endif %}
+<p class="muted">{% if not dev %}Debug logs are <strong>not</strong> included: developer mode is off (start the app with <code>BROKER_POKER_DEV=1</code>).{% elif log_count %}Developer mode: the {{ log_count }} debug log files of run {{ log_run }} are included.{% elif log_run %}Developer mode is on, but run {{ log_run }} has no debug logs.{% else %}Developer mode is on, but there is no run yet, so there are no debug logs.{% endif %}</p>
 <label for="p">Password (min 8 characters)</label><input id="p" type="password" name="password" autocomplete="new-password">
 <div class="warn" style="margin-top:1.5rem"><div class="row"><input id="pl" type="checkbox" name="plaintext"> <label for="pl">Save <strong>without encryption</strong> — the file will contain my personal information in plain text.</label></div></div>
 <div class="actions"><button>Download export</button></div></form>{% endblock %}

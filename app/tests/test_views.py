@@ -42,7 +42,8 @@ def test_setup_flow_saves_each_step_encrypted(db, client):
     csrf_post(client, "/setup/address/", {"ADDRESS": "1 Main", "CITY": "X", "STATE": "Minnesota", "ZIP_CODE": "55101"})
     csrf_post(client, "/setup/contact/", {"EMAIL": "a@b.co", "PHONE_NUMBER": "651-555-0100"})
     csrf_post(client, "/setup/optional/", {})
-    csrf_post(client, "/setup/rights/", {"delete_enabled": "on"})
+    assert csrf_post(client, "/setup/rights/", {}).status_code == 200  # at least one right required
+    csrf_post(client, "/setup/rights/", {"rights": ["access", "delete"]})
     r = csrf_post(client, "/setup/captcha/", {"captcha_mode": "skip"})
     p = Profile.current()
     assert r["Location"] == "/summary/" and p.complete and p.delete_enabled and p.captcha_mode == "skip"
@@ -121,3 +122,51 @@ def test_api_posts_enforce_csrf(db, client):
     assert r.status_code == 403
     run.refresh_from_db()
     assert not run.cancel_requested
+
+
+def test_rights_are_individually_selectable(db, client):
+    csrf_post(client, "/setup/rights/", {"rights": ["opt_out"]})
+    p = Profile.current()
+    assert p.rights == ["opt_out"] and not p.delete_enabled and p.active_rights() == ["opt_out"]
+
+
+def test_multiple_maids_saved(db, client):
+    csrf_post(client, "/setup/optional/", {"ADVERTISING_ID": ["aaa", "", "bbb"]})
+    d = Profile.current().data
+    assert d["ADVERTISING_IDS"] == ["aaa", "bbb"] and d["ADVERTISING_ID"] == "aaa"
+
+
+def test_2captcha_key_required_and_stored_encrypted(db, client):
+    assert csrf_post(client, "/setup/captcha/", {"captcha_mode": "2captcha"}).status_code == 200
+    csrf_post(client, "/setup/captcha/", {"captcha_mode": "2captcha", "twocaptcha_api_key": "SECRETKEY"})
+    p = Profile.current()
+    assert p.twocaptcha_key == "SECRETKEY" and b"SECRETKEY" not in bytes(p.encrypted_twocaptcha_key)
+
+
+def test_chromium_gate(db, client, monkeypatch):
+    monkeypatch.setenv("CHROMIUM_LOCATION", "/nonexistent")
+    monkeypatch.setattr("app.profiles.env_mapping.shutil", None, raising=False)
+    monkeypatch.setattr("shutil.which", lambda n: None)
+    monkeypatch.setattr("os.path.exists", lambda p: False)
+    assert client.get("/").status_code == 302 and client.get("/").url == "/chromium/"
+
+
+def test_dev_reset(db, client, monkeypatch):
+    p = Profile.current(); p.data = {"FIRST_NAME": "x"}; p.save()
+    assert csrf_post(client, "/dev-reset/").status_code == 404
+    monkeypatch.setenv("BROKER_POKER_DEV", "1")
+    csrf_post(client, "/dev-reset/")
+    assert Profile.current().data == {}
+
+
+def test_export_debug_logs_only_in_dev_mode(db, client, monkeypatch):
+    import io
+    import zipfile
+    from app.runs import debuglog
+    run = ScraperRun.objects.create(status="complete")
+    SiteRunStatus.objects.create(run=run, slug="a", display_name="a", status="failed", note="bad")
+    debuglog.write_run(run.id)
+    names = lambda: zipfile.ZipFile(io.BytesIO(csrf_post(client, "/export/", {"run_id": run.id, "plaintext": "on"}).content)).namelist()
+    assert not [n for n in names() if n.startswith("debug_logs/")]
+    monkeypatch.setenv("BROKER_POKER_DEV", "1")
+    assert {"debug_logs/results.json", "debug_logs/a.log"} <= set(names())

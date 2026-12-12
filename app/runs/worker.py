@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import sys
 import threading
 import time
 
@@ -11,42 +12,63 @@ from django.utils import timezone
 from app import paths
 from app.profiles.env_mapping import profile_to_env, provided_fields
 from app.profiles.models import Profile
-from app.runs import runner
+from app.runs import debuglog, livecapture, runner
 from app.runs.models import CaptchaSession, ScraperRun, SiteRunStatus
-from app.scrapers import registry
+from app.scrapers import registry, rights as site_rights
 from app.submissions.models import SubmittedRequest
 
 SITE_TIMEOUT = float(os.environ.get("BP_SITE_TIMEOUT", "300"))
+BROWSER_FAILURE_LIMIT = 3  # consecutive "Chromium would not start" failures before the run pauses itself
+NOT_SUBMITTED = "Not submitted: practice run, nothing was sent."
+DEMO_SLUG = "live-view-demo"  # developer-only: a local page with a CAPTCHA-like step (see views.dev_live_demo)
 _threads: dict[int, threading.Thread] = {}
 
 
-def create_run(profile: Profile, *, dry_run=True, only_slugs=None) -> ScraperRun:
-    run = ScraperRun.objects.create(dry_run=dry_run, delete_enabled=profile.delete_enabled,
-                                    captcha_mode=profile.captcha_mode, only_slugs=only_slugs)
+def skip_reason(info, profile_rights, captcha_mode) -> str:
+    """Why a site is left out of a run for this profile ("" = it runs)."""
+    if not info.runnable:
+        return info.skip_reason
+    reason = site_rights.unsupported_reason(info.slug, profile_rights)
+    if reason:
+        return reason
+    if captcha_mode == "skip" and info.needs_human:
+        return "CAPTCHA/verification required, skip mode selected."
+    return ""
+
+
+def create_run(profile: Profile, *, dry_run=True, only_slugs=None, selected_slugs=None, show_scraper=False,
+               debug_solve=True) -> ScraperRun:
+    """``selected_slugs``: the sites the user left ticked (None = all, except ones already sent in a real run)."""
+    rights = profile.active_rights()
+    run = ScraperRun.objects.create(dry_run=dry_run, delete_enabled="delete" in rights, rights=rights,
+                                    captcha_mode=profile.captcha_mode, only_slugs=only_slugs, show_scraper=show_scraper,
+                                    debug_solve=debug_solve)
     infos = registry.all_scrapers()
     if only_slugs:
         infos = [i for i in infos if i.slug in set(only_slugs)]
-    skip_mode = run.captcha_mode == "skip"
-    runnable = [i for i in infos if i.runnable and not (skip_mode and i.needs_human)]
-    skipped = [i for i in infos if i not in runnable]
+    reasons = {i.slug: skip_reason(i, rights, run.captcha_mode) for i in infos}
+    runnable = [i for i in infos if not reasons[i.slug]]
+    skipped = [i for i in infos if reasons[i.slug]]
     # Human-attention sites first (solve mode) so the user can walk away afterwards.
     runnable.sort(key=lambda i: (not i.needs_human, i.slug))
     fields = provided_fields(profile.data)
+    sent_before = set() if dry_run else set(SubmittedRequest.objects.values_list("slug", flat=True))
     rows = []
     for n, i in enumerate(runnable):
-        rows.append(SiteRunStatus(run=run, slug=i.slug, display_name=i.display_name, order=n,
-                                  needs_human=i.needs_human, fields_available=fields))
+        dup = i.slug in sent_before
+        picked = (i.slug in set(selected_slugs)) if selected_slugs is not None else not dup
+        rows.append(SiteRunStatus(run=run, slug=i.slug, display_name=i.display_name, order=n, needs_human=i.needs_human,
+                                  fields_available=fields, selected=picked, duplicate=dup,
+                                  note="Already sent in an earlier run. Tick it to send again." if dup and not picked else ""))
     for n, i in enumerate(skipped, start=len(runnable)):
-        reason = "CAPTCHA/verification required, skip mode selected." if i.runnable else i.skip_reason
-        rows.append(SiteRunStatus(run=run, slug=i.slug, display_name=i.display_name, order=n,
-                                  needs_human=i.needs_human, status="skipped", note=reason))
+        rows.append(SiteRunStatus(run=run, slug=i.slug, display_name=i.display_name, order=n, selected=False,
+                                  needs_human=i.needs_human, status="skipped", note=reasons[i.slug]))
     SiteRunStatus.objects.bulk_create(rows)
     return run
 
 
 def _rights(run: ScraperRun) -> list:
-    r = ["access", "opt_out", "list_of_third_parties"]
-    return r + ["delete"] if run.delete_enabled else r
+    return list(run.rights) or ["access", "opt_out", "list_of_third_parties"] + (["delete"] if run.delete_enabled else [])
 
 
 def _wait_for_user(site: SiteRunStatus, prompt: str, kind: str):
@@ -58,7 +80,10 @@ def _wait_for_user(site: SiteRunStatus, prompt: str, kind: str):
         if cs.status == "answered":
             SiteRunStatus.objects.filter(pk=site.pk).update(status="in_progress")
             return cs.answer
-        if ScraperRun.objects.filter(pk=site.run_id, cancel_requested=True).exists():
+        if cs.status == "gave_up":  # "Cannot complete": the runner stops the scraper and the run moves on
+            return None
+        if ScraperRun.objects.filter(pk=site.run_id, cancel_requested=True).exists() or \
+                SiteRunStatus.objects.filter(pk=site.pk, skip_requested=True).exists():
             break
         time.sleep(0.5)
     cs.status = "timed_out"
@@ -68,44 +93,118 @@ def _wait_for_user(site: SiteRunStatus, prompt: str, kind: str):
 
 def process_run(run_id: int) -> None:
     """Synchronous body of the worker (the thread target)."""
+    try:
+        _process_run(run_id)
+    finally:
+        debuglog.write_run(run_id)
+
+
+def _process_run(run_id: int) -> None:
     run = ScraperRun.objects.get(pk=run_id)
     profile = Profile.current()
     data = profile.data
-    run.status, run.started_at = "running", timezone.now()
-    run.save(update_fields=["status", "started_at"])
-    for site in list(run.sites.filter(status="pending")):
+    run.status, run.started_at = "running", run.started_at or timezone.now()
+    run.pause_requested = False
+    run.save(update_fields=["status", "started_at", "pause_requested"])
+    start_failures: list[SiteRunStatus] = []  # consecutive sites whose browser would not start
+    for site in list(run.sites.filter(status="pending", selected=True)):
+        site.refresh_from_db()  # the user may have un-ticked it while the run was paused
+        if site.status != "pending" or not site.selected:
+            continue
+        debuglog.write_run(run_id)  # results of the sites finished so far
         if ScraperRun.objects.filter(pk=run_id, cancel_requested=True).exists():
             break
-        info = registry.get(site.slug)
+        if ScraperRun.objects.filter(pk=run_id, pause_requested=True).exists():
+            ScraperRun.objects.filter(pk=run_id).update(status="paused")
+            return  # pending sites stay pending; resume_run() continues from here
+        info = _demo_info() if site.slug == DEMO_SLUG else registry.get(site.slug)
         if info is None:
             site.status, site.note = "skipped", "Scraper no longer exists."
             site.save()
             continue
         if not run.dry_run:
             _, created = SubmittedRequest.objects.get_or_create(slug=site.slug, defaults={"run_id": run.id})
-            if not created:
+            if not created and not site.duplicate:  # (a ticked duplicate is the user's explicit choice)
                 site.status, site.note = "skipped", "Already submitted once — blocked to avoid a duplicate request."
                 site.save()
                 continue
+        run.refresh_from_db(fields=["show_scraper", "debug_solve"])  # the live-view toggle can change between sites
         # Headed only where a human must act; BROKER_POKER_HEADLESS_ALL forces headless (servers/CI).
-        headless = not site.needs_human or bool(os.environ.get("BROKER_POKER_HEADLESS_ALL"))
-        env = profile_to_env(data, dry_run=run.dry_run, delete=run.delete_enabled, headless=headless)
+        # With no display (or BROKER_POKER_LIVE_VIEW=1) a human step runs headless and the CAPTCHA is
+        # shown inside the run page instead (livecapture.py).
+        no_display = sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+        live = run.show_scraper or (site.needs_human and run.captcha_mode != "skip"
+                                    and (no_display or bool(os.environ.get("BROKER_POKER_LIVE_VIEW"))))
+        headless = live or not site.needs_human or bool(os.environ.get("BROKER_POKER_HEADLESS_ALL"))
+        env = profile_to_env(data, dry_run=run.dry_run, delete=run.delete_enabled, headless=headless,
+                             rights=_rights(run),
+                             twocaptcha_key=profile.twocaptcha_key if run.captcha_mode == "2captcha" else "")
+        if not headless and no_display:
+            site.status, site.finished_at = "failed", timezone.now()
+            site.note = ("This site needs a visible browser window but no display was found (DISPLAY/WAYLAND_DISPLAY "
+                         "unset). Start the app from a desktop terminal session.")
+            site.save()
+            continue
+        # Debug runs can watch without being able to solve: a human step then ends the site instead of waiting.
+        no_human = run.captcha_mode == "skip" or (run.show_scraper and not run.debug_solve)
+        if live:
+            port = livecapture.free_port()
+            env["BP_DEBUG_PORT"] = str(port)
+            livecapture.register(site.pk, port)
         site.status, site.started_at, site.rights_used = "in_progress", timezone.now(), _rights(run)
         site.save()
         cwd = paths.runs_dir() / f"run_{run.id}" / site.slug
-        result = runner.run_scraper(
-            info.path, env, cwd, no_human=run.captcha_mode == "skip", timeout=SITE_TIMEOUT,
-            on_wait=lambda p, k, s=site: _wait_for_user(s, p, k),
-            should_cancel=lambda: ScraperRun.objects.filter(pk=run_id, cancel_requested=True).exists())
+        try:
+            result = runner.run_scraper(
+                info.path, env, cwd, no_human=no_human, timeout=SITE_TIMEOUT,
+                on_wait=lambda p, k, s=site: _wait_for_user(s, p, k),
+                should_cancel=lambda s=site: ScraperRun.objects.filter(pk=run_id, cancel_requested=True).exists()
+                or SiteRunStatus.objects.filter(pk=s.pk, skip_requested=True).exists())
+        finally:
+            livecapture.unregister(site.pk)
         site.status, site.note, site.warnings = result.status, result.note, result.warnings
+        if no_human and run.captcha_mode != "skip" and site.status == "skipped" and "Needs a human" in site.note:
+            site.note = "Needs a human step (CAPTCHA); solving is turned off for this debug run."
+        if run.dry_run and site.status == "completed":
+            site.note = (site.note + " " if site.note else "") + NOT_SUBMITTED
+        if SiteRunStatus.objects.filter(pk=site.pk, skip_requested=True).exists():
+            site.status, site.note = "skipped", "Skipped by you (debug) while it was running."
+        elif site.captchas.filter(status="gave_up").exists():
+            site.status, site.note = "failed", ("Cannot complete: you marked this step (CAPTCHA/verification) as "
+                                                "not solvable, so the site was left unfinished.")
         site.screenshots, site.log_tail, site.finished_at = result.screenshots, result.log_tail, timezone.now()
         site.save()
+        start_failures = start_failures + [site] if "FailedToStartBrowser" in result.note else []
+        if len(start_failures) >= BROWSER_FAILURE_LIMIT:
+            _pause_for_browser_failures(run_id, start_failures)
+            return
+    if ScraperRun.objects.filter(pk=run_id, pause_requested=True, cancel_requested=False).exists() \
+            and run.sites.filter(status="pending", selected=True).exists():
+        ScraperRun.objects.filter(pk=run_id).update(status="paused")
+        return
     run.refresh_from_db()
-    # Anything still pending after a cancel is marked skipped.
-    run.sites.filter(status__in=["pending"]).update(status="skipped", note="Run cancelled.")
+    run.sites.filter(status="pending", selected=False).update(status="skipped", note="Left out by you.")
+    run.sites.filter(status="pending").update(status="skipped", note="Run cancelled.")  # (only after a cancel)
     run.status = "cancelled" if run.cancel_requested else "complete"
     run.finished_at = timezone.now()
     run.save(update_fields=["status", "finished_at"])
+
+
+def _pause_for_browser_failures(run_id: int, sites: list[SiteRunStatus]) -> None:
+    """Chromium would not start several times in a row: that is the machine (full /tmp, leftover browser
+    processes, no memory), not the sites. Stop instead of failing every remaining site, and put the failed
+    sites back so Resume retries them."""
+    for s in sites:
+        SiteRunStatus.objects.filter(pk=s.pk).update(status="pending", note="", started_at=None, finished_at=None)
+    ScraperRun.objects.filter(pk=run_id).update(status="paused", pause_requested=False, pause_note=(
+        f"Chromium would not start {len(sites)} times in a row, so the run was paused instead of failing the "
+        "remaining sites. Check free space in /tmp (df -h /tmp) and for leftover browsers (pkill -f chromium), "
+        "then press Resume."))
+
+
+def _demo_info():
+    return registry.ScraperInfo(slug=DEMO_SLUG, display_name="Live view demo (local page)", needs_human=True,
+                                path=paths.REPO_ROOT / "app" / "runs" / "demo_scraper.py")
 
 
 def _thread_main(run_id: int) -> None:
@@ -121,9 +220,40 @@ def start_run(run_id: int) -> None:
     t.start()
 
 
+def pause_run(run_id: int, pause: bool = True) -> None:
+    """Stop after the scraper that is running now finishes (the worker checks between sites).
+    ``pause=False`` withdraws the request before it takes effect."""
+    ScraperRun.objects.filter(pk=run_id, status="running").update(pause_requested=pause)
+
+
+def resume_run(run_id: int) -> bool:
+    if not ScraperRun.objects.filter(pk=run_id, status="paused").update(status="running", pause_requested=False, pause_note=""):
+        return False
+    start_run(run_id)
+    return True
+
+
+def abandon_run(run_id: int) -> None:
+    """Stop the run now and close it for good: the scraper in flight is killed, the rest is skipped."""
+    ScraperRun.objects.filter(pk=run_id).update(cancel_requested=True)
+    t = _threads.get(run_id)
+    if t and t.is_alive():
+        t.join(20)  # the worker notices, kills the scraper's process group and closes the run itself
+    run = ScraperRun.objects.filter(pk=run_id).exclude(status__in=["complete", "cancelled"]).first()
+    if run:  # paused, or no live worker (app restarted / thread gone)
+        SiteRunStatus.objects.filter(run=run, status__in=["in_progress", "waiting_captcha"]).update(
+            status="failed", note="Run abandoned.")
+        SiteRunStatus.objects.filter(run=run, status="pending").update(status="skipped", note="Run abandoned.")
+        run.status, run.finished_at, run.pause_note = "cancelled", timezone.now(), ""
+        run.save(update_fields=["status", "finished_at", "pause_note"])
+    debuglog.write_run(run_id)
+
+
 def recover_interrupted() -> None:
-    """On launch: a run left 'running' by a closed app is resumable; rows left in progress failed."""
+    """On launch: rows left in progress failed; a run left 'running' by a closed app comes back *paused*
+    (not restarted on its own), so the user can resume it or abandon it before any browser opens."""
     SiteRunStatus.objects.filter(status__in=["in_progress", "waiting_captcha"]).update(
         status="failed", note="Interrupted (app was closed during this site).")
-    for run in ScraperRun.objects.filter(status="running"):
-        start_run(run.id)
+    ScraperRun.objects.filter(status="running").update(
+        status="paused", pause_requested=False,
+        pause_note="The app was closed while this run was in progress. Resume to continue, or abandon it.")

@@ -1,11 +1,13 @@
 from datetime import datetime
 
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rest_framework.authentication import BaseAuthentication, SessionAuthentication
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from app.runs import livecapture, worker
 from app.runs.models import CaptchaSession, ScraperRun, SiteRunStatus
 
 
@@ -27,14 +29,19 @@ def site_dict(s: SiteRunStatus) -> dict:
         "warnings": s.warnings, "needs_human": s.needs_human, "rights": s.rights_used,
         "fields": s.fields_available, "screenshots": s.screenshots, "log_tail": s.log_tail,
         "updated_at": s.updated_at.isoformat(),
+        "selected": s.selected, "duplicate": s.duplicate, "live": livecapture.port_for(s.id) is not None,
         "captcha": {"id": cs.id, "kind": cs.kind, "prompt": cs.prompt} if cs else None,
     }
 
 
 def counts(run: ScraperRun) -> dict:
     c = {k: 0 for k, _ in SiteRunStatus.STATUS}
-    for s in run.sites.values_list("status", flat=True):
-        c[s] += 1
+    c["deselected"] = 0
+    for status, selected in run.sites.values_list("status", "selected"):
+        if status == "pending" and not selected:
+            c["deselected"] += 1
+        else:
+            c[status] += 1
     c["total"] = sum(c.values())
     return c
 
@@ -47,7 +54,10 @@ class RunStatus(APIView):
         if since:
             qs = qs.filter(updated_at__gt=since)
         w = run.sites.filter(status="waiting_captcha").first()
-        return Response({"run": {"id": run.id, "status": run.status, "dry_run": run.dry_run},
+        watch = next((x for x in run.sites.filter(status__in=["waiting_captcha", "in_progress"])
+                      if livecapture.port_for(x.id) is not None), None)
+        return Response({"watch": {"id": watch.id, "name": watch.display_name} if watch else None, "run": {"id": run.id, "status": run.status, "dry_run": run.dry_run,
+                                 "show_scraper": run.show_scraper, "pause_requested": run.pause_requested, "pause_note": run.pause_note},
                          "counts": counts(run), "sites": [site_dict(s) for s in qs],
                          "waiting": site_dict(w) if w else None})
 
@@ -67,9 +77,141 @@ class CaptchaAnswer(APIView):
         return Response({"ok": True})
 
 
+def _live_port(run_id, site_id):
+    """(port, None) for a site that is running right now in a browser we can reach, else (None, Response)."""
+    site = get_object_or_404(SiteRunStatus, pk=site_id, run_id=run_id)
+    port = livecapture.port_for(site.id)
+    if port is None or site.status not in ("in_progress", "waiting_captcha"):
+        return None, Response({"error": "no live view for this site right now"}, status=404)
+    return port, site
+
+
+class SiteView(APIView):
+    """A picture of the scraper's browser: the CAPTCHA box if there is one, else the whole page (?full=1).
+    ?h=<hash of the frame you have> skips resending an unchanged image."""
+
+    def get(self, request, run_id, site_id):
+        port, site = _live_port(run_id, site_id)
+        if port is None:
+            return site
+        # Until the scraper itself asks for a human (status waiting_captcha) this is a plain read-only view of the
+        # whole page: it must not jump to a CAPTCHA the scraper has not finished getting to.
+        full = request.query_params.get("full") == "1" or site.status != "waiting_captcha"
+        try:
+            return Response(livecapture.encode_jpeg_response(livecapture.snapshot(
+                port, full=full, known=request.query_params.get("h", ""))))
+        except livecapture.LiveViewError as e:
+            return Response({"error": str(e)}, status=502)
+
+
+class SiteInput(APIView):
+    """Replay a click / key press / pasted text / scroll from the run page into that browser."""
+    authentication_classes = [CsrfProtected]
+
+    def post(self, request, run_id, site_id):
+        port, site = _live_port(run_id, site_id)
+        if port is None:
+            return site
+        if site.status != "waiting_captcha":  # clicking mid-run would disturb the scraper that is still typing
+            return Response({"error": "the scraper is still working; you can type once it asks for you"}, status=409)
+        try:
+            livecapture.send_input(port, dict(request.data))
+        except (livecapture.LiveViewError, KeyError, TypeError, ValueError) as e:
+            return Response({"error": str(e) or "bad input"}, status=400 if not isinstance(e, livecapture.LiveViewError) else 502)
+        return Response({"ok": True})
+
+
+class LiveToggle(APIView):
+    """Turn the live view on/off for the sites that start from now on."""
+    authentication_classes = [CsrfProtected]
+
+    def post(self, request, run_id):
+        run = get_object_or_404(ScraperRun, pk=run_id)
+        run.show_scraper = request.data.get("on") is True
+        run.save(update_fields=["show_scraper"])
+        return Response({"ok": True, "show_scraper": run.show_scraper})
+
+
+class SiteSkip(APIView):
+    """Debug runs only: drop the scraper that is running right now (to make scraper development easier)."""
+    authentication_classes = [CsrfProtected]
+
+    def post(self, request, run_id, site_id):
+        run = get_object_or_404(ScraperRun, pk=run_id)
+        site = get_object_or_404(SiteRunStatus, pk=site_id, run=run)
+        if not run.show_scraper:
+            return Response({"error": "skipping a running site is a debug option"}, status=409)
+        if site.status not in ("in_progress", "waiting_captcha"):
+            return Response({"error": "that site is not running"}, status=409)
+        SiteRunStatus.objects.filter(pk=site.pk).update(skip_requested=True)
+        return Response({"ok": True})
+
+
+class SiteSelect(APIView):
+    """Tick / un-tick a pending site. Only while the run is not running: before it starts or when paused."""
+    authentication_classes = [CsrfProtected]
+
+    def post(self, request, run_id, site_id):
+        run = get_object_or_404(ScraperRun, pk=run_id)
+        site = get_object_or_404(SiteRunStatus, pk=site_id, run=run)
+        if run.status not in ("paused", "pending") or site.status != "pending":
+            return Response({"error": "sites can only be changed while the run is paused"}, status=409)
+        site.selected = request.data.get("selected") is True
+        site.note = "" if site.selected else ("Already sent in an earlier run. Tick it to send again." if site.duplicate else "")
+        site.save(update_fields=["selected", "note", "updated_at"])
+        return Response({"ok": True, "selected": site.selected})
+
+
+class CaptchaGiveUp(APIView):
+    """"Cannot complete": stop this site (its scraper is ended, the site is marked failed) and go on to the next."""
+    authentication_classes = [CsrfProtected]
+
+    def post(self, request, run_id, captcha_id):
+        cs = get_object_or_404(CaptchaSession, pk=captcha_id, site_run__run_id=run_id)
+        if cs.status != "waiting":
+            return Response({"error": "already handled"}, status=409)
+        cs.status = "gave_up"
+        cs.save(update_fields=["status"])
+        return Response({"ok": True})
+
+
 class CancelRun(APIView):
     authentication_classes = [CsrfProtected]
 
     def post(self, request, run_id):
         ScraperRun.objects.filter(pk=run_id).update(cancel_requested=True)
+        # A paused run has no worker thread to notice, so close it here.
+        if ScraperRun.objects.filter(pk=run_id, status="paused").update(status="cancelled", finished_at=timezone.now()):
+            SiteRunStatus.objects.filter(run_id=run_id, status="pending").update(status="skipped", note="Run cancelled.")
+        return Response({"ok": True})
+
+
+class AbandonRun(APIView):
+    """Stop now and close the run (unlike pause, there is no coming back to it)."""
+    authentication_classes = [CsrfProtected]
+
+    def post(self, request, run_id):
+        get_object_or_404(ScraperRun, pk=run_id)
+        worker.abandon_run(run_id)
+        return Response({"ok": True})
+
+
+class PauseRun(APIView):
+    authentication_classes = [CsrfProtected]
+
+    def post(self, request, run_id):
+        try:
+            pause = request.data.get("pause", True) is not False
+        except Exception:  # no/non-JSON body means a plain "pause"
+            pause = True
+        worker.pause_run(run_id, pause)
+        return Response({"ok": True})
+
+
+class ResumeRun(APIView):
+    authentication_classes = [CsrfProtected]
+
+    def post(self, request, run_id):
+        if not worker.resume_run(run_id):
+            return Response({"error": "This run is not paused."}, status=409)
         return Response({"ok": True})

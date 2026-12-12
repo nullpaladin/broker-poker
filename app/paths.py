@@ -44,3 +44,8 @@ def django_secret_key() -> str:
 def fernet_key() -> bytes:
     from cryptography.fernet import Fernet
     return _secret_file("profile.key", Fernet.generate_key)
+
+
+def debug_logs_dir() -> Path:
+    """Project-root debug_logs/ (git-ignored) so users can attach logs to GitHub issues."""
+    return Path(os.environ.get("BROKER_POKER_DEBUG_LOGS_DIR") or REPO_ROOT / "debug_logs")

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<main>
+<h1>Chrome or Chromium is required</h1>
+<div class="warn">Broker Poker drives a real browser to fill in each broker's form, and I couldn't find Chrome or Chromium on this computer. Install one, then check again. You can't continue until it's installed.</div>
+<div class="card"><h2 style="margin-top:0">Install it</h2><table>{% for os, cmd in chromium_paths %}<tr><td>{{ os }}</td><td><code>{{ cmd }}</code></td></tr>{% endfor %}</table>
+<p class="muted">Already installed somewhere unusual? Start the app with <code>CHROMIUM_LOCATION=/path/to/chromium</code> set.</p></div>
+<div class="actions"><a class="btn" href="{% url 'chromium' %}?recheck=1">I've installed it — check again</a></div>
+</main>{% endblock %}

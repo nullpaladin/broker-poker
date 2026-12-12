@@ -23,22 +23,30 @@ def _key(password: str, salt: bytes, iterations: int) -> bytes:
     return base64.urlsafe_b64encode(hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations, 32))
 
 
-def export_bundle(payload: dict, password: str | None, runs: list | None = None) -> bytes:
+def export_bundle(payload: dict, password: str | None, runs: list | None = None,
+                  debug_logs: dict[str, bytes] | None = None) -> bytes:
     """payload: {"profile": {...}, "settings": {...}}. ``password=None`` => plaintext."""
     doc = dict(payload)
     if runs is not None:
         doc["runs"] = runs
     raw = json.dumps(doc, indent=2).encode()
-    manifest = {"schema_version": SCHEMA_VERSION, "encrypted": password is not None, "has_run_history": runs is not None}
+    manifest = {"schema_version": SCHEMA_VERSION, "encrypted": password is not None, "has_run_history": runs is not None,
+                "has_debug_logs": bool(debug_logs)}
     if password is not None:
         salt = os.urandom(16)
         manifest["kdf"] = {"name": "pbkdf2-hmac-sha256", "iterations": KDF_ITERATIONS,
                            "salt": base64.b64encode(salt).decode()}
-        raw = Fernet(_key(password, salt, KDF_ITERATIONS)).encrypt(raw)
+        fernet = Fernet(_key(password, salt, KDF_ITERATIONS))
+        raw = fernet.encrypt(raw)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("manifest.json", json.dumps(manifest, indent=2))
         z.writestr("profile.json.enc" if password is not None else "profile.json", raw)
+        for name, content in (debug_logs or {}).items():  # logs can hold personal details: same protection as the profile
+            if password is not None:
+                z.writestr(f"debug_logs/{name}.enc", fernet.encrypt(content))
+            else:
+                z.writestr(f"debug_logs/{name}", content)
     return buf.getvalue()
 
 

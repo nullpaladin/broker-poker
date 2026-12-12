@@ -4,6 +4,7 @@ from __future__ import annotations
 from urllib.parse import quote
 
 from app import paths
+from app.profiles.env_mapping import maids
 
 EMAIL_DIR = paths.REPO_ROOT / "src" / "dsar" / "emails"
 BATCH_SIZE = 50
@@ -34,7 +35,7 @@ def body(data: dict, delete: bool) -> str:
                                  f'{data.get("STATE", "")} {data.get("ZIP_CODE", "")}'.strip()] if p)
     fills = {"Name:": f'{data.get("FIRST_NAME", "")} {data.get("LAST_NAME", "")}'.strip(),
              "Email:": data.get("EMAIL", ""), "Phone Number:": data.get("PHONE_NUMBER", ""),
-             "Home Address:": addr, "Mobile Advertising ID:": data.get("ADVERTISING_ID", "")}
+             "Home Address:": addr, "Mobile Advertising ID:": ", ".join(maids(data))}
     lines = []
     for ln in text.splitlines():
         for k, v in fills.items():

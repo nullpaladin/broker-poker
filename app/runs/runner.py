@@ -113,6 +113,8 @@ def run_scraper(scraper_path: Path, env: dict, cwd: Path, *, no_human: bool, tim
     except subprocess.TimeoutExpired:
         _kill_tree(proc)
         code = proc.wait()
+    if os.name != "nt":
+        _kill_tree(proc)  # the scraper is gone, but its browser (same process group) may not be
     # drain anything left
     while True:
         try:

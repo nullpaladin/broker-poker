@@ -25,14 +25,18 @@ _ALWAYS_BLANK = ["TWO_CAPTCHA_API_KEY", "2CAPTCHA_API_KEY", "REQUEST_DETAILS"]
 
 
 def find_chromium() -> str:
-    """CHROMIUM_LOCATION if set, else the first Chrome/Chromium found on PATH or in common install paths."""
+    """An existing CHROMIUM_LOCATION, else the first Chrome/Chromium found on PATH or in common
+    install paths (including snap, which is often missing from a GUI-launched PATH). "" if none."""
     import shutil
-    if os.environ.get("CHROMIUM_LOCATION"):
-        return os.environ["CHROMIUM_LOCATION"]
+    configured = os.environ.get("CHROMIUM_LOCATION", "")
+    if configured and os.path.exists(configured):
+        return configured
     for name in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "chrome"):
         if shutil.which(name):
             return shutil.which(name)
-    for p in (r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    for p in ("/snap/bin/chromium", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+              "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+              r"C:\Program Files\Google\Chrome\Application\chrome.exe",
               r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
               "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"):
         if os.path.exists(p):
@@ -40,12 +44,29 @@ def find_chromium() -> str:
     return ""
 
 
+RIGHTS = [("access", "RIGHT_TO_ACCESS", "Right to access", "Get a copy of the data a broker holds about you."),
+          ("opt_out", "RIGHT_TO_OPT_OUT", "Right to opt out", "Stop the broker selling or sharing your data."),
+          ("list_of_third_parties", "RIGHT_TO_LIST_OF_THIRD_PARTIES", "Right to a list of third parties",
+           "Learn who your data was disclosed to."),
+          ("delete", "RIGHT_TO_DELETE", "Right to delete", "Permanently erase your data. This is permanent.")]
+RIGHT_KEYS = [r[0] for r in RIGHTS]
+
+
+def maids(data: dict) -> list[str]:
+    """All mobile advertising IDs (a legacy single ADVERTISING_ID is honored)."""
+    ids = data.get("ADVERTISING_IDS")
+    if ids is None:
+        ids = [data.get("ADVERTISING_ID") or ""]
+    return [i.strip() for i in ids if i and i.strip()]
+
+
 def provided_fields(data: dict) -> list[str]:
-    return [k for k in PROFILE_FIELDS if (data.get(k) or "").strip()]
+    return [k for k in PROFILE_FIELDS if (maids(data) if k == "ADVERTISING_ID" else (data.get(k) or "").strip())]
 
 
 def profile_to_env(data: dict, *, dry_run: bool, delete: bool, headless: bool,
-                   base_env: dict | None = None) -> dict:
+                   base_env: dict | None = None, rights: list | None = None,
+                   twocaptcha_key: str = "") -> dict:
     env = dict(base_env if base_env is not None else os.environ)
     for k in PROFILE_FIELDS:
         env[k] = (data.get(k) or "").strip()
@@ -54,8 +75,14 @@ def profile_to_env(data: dict, *, dry_run: bool, delete: bool, headless: bool,
     env["DRY_RUN"] = "True" if dry_run else "False"
     env["REMOVE_INFORMATION"] = "True" if delete else "False"
     env["HEADLESS_BROWSER_MODE"] = "True" if headless else "False"
-    rights = ["RIGHT_TO_ACCESS", "RIGHT_TO_OPT_OUT", "RIGHT_TO_LIST_OF_THIRD_PARTIES"] + (["RIGHT_TO_DELETE"] if delete else [])
-    env["RIGHTS_TO_EXERCISE"] = ",".join(rights)
+    if rights is None:
+        rights = ["access", "opt_out", "list_of_third_parties"] + (["delete"] if delete else [])
+    env["RIGHTS_TO_EXERCISE"] = ",".join(r[1] for r in RIGHTS if r[0] in rights)
+    ids = maids(data)
+    env["ADVERTISING_ID"] = ids[0] if ids else ""
+    env["ADVERTISING_IDS"] = ",".join(ids)
+    if twocaptcha_key:
+        env["2CAPTCHA_API_KEY"] = twocaptcha_key
     env["HEALTH_CHECK"] = "False"
     env["BP_HEADLESS"] = "1" if headless else "0"
     env["CHROMIUM_LOCATION"] = find_chromium()

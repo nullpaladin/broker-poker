@@ -1216,3 +1216,85 @@ built this way":
   - Headed/headless is decided **per site** (`needs_human` sites headed in solve mode).
   - The submission ledger is enforced **in the runner**, not per-scraper `submit_once()`.
   - DL image, VIN, redaction levels and the health overlay are deferred.
+- **Live CAPTCHA view (headless human steps).** Headed windows need a display, which many Linux sessions
+  lack (SSH, no desktop terminal). When a `needs_human` site runs with no `DISPLAY`/`WAYLAND_DISPLAY` — or with
+  `BROKER_POKER_LIVE_VIEW=1` — it runs **headless** and the run page shows the CAPTCHA itself:
+  - `child.py` pins the scraper's Chromium to a free localhost port (`BP_DEBUG_PORT`, injected by `worker.py`);
+    no scraper or `SuperScraper` change.
+  - `app/runs/livecapture.py` opens a second DevTools connection to that page (localhost only, no new outbound
+    traffic), screenshots a box around the visible CAPTCHA iframes/images (falling back to the whole viewport,
+    also selectable with "Show the whole page") and replays clicks, key presses, pasted text and wheel scrolls.
+  - API: `GET …/captcha/<id>/view/` and `POST …/captcha/<id>/input/` (CSRF-protected, only while the CAPTCHA
+    session is waiting and the browser is registered); `run.js` draws it on a `<canvas>` and polls once a second.
+  - Real runs still need the human to click **Submit** in the site's own form (scrapers only fill it), so the
+    whole-page view is part of the feature, not an extra. Screenshots are never stored.
+  - Not done: overriding the `HeadlessChrome` user agent; Cloudflare Turnstile was not verifiable without a
+    live form (it often sits in a closed shadow root, which is why the whole-page fallback exists).
+- **Run robustness (after runs 4–5).** Two overlapping runs lost every browser start at the same instant and the
+  app spent two hours failing 221 sites at ~32 s each (a machine-wide fault: Chromium died within ~1 s, later
+  launches hung; `/tmp` is a quota'd tmpfs). Changes:
+  - `runner.py` kills the scraper's whole process group after it exits, not only on cancel/timeout, so a Chromium
+    that outlives its scraper cannot keep its memory and profile.
+  - After 3 consecutive `FailedToStartBrowser` failures `worker.py` pauses the run, puts those sites back to
+    `pending` and stores `ScraperRun.pause_note` (shown on the run page); Resume retries them.
+  - Only one run may be `running`: starting another from the summary page opens the active one.
+  - Practice runs return before the CAPTCHA step, so the live view only appears in real runs. A developer-only
+    "try the live CAPTCHA view" button (`BROKER_POKER_DEV`) runs `app/runs/demo_scraper.py` against a local page
+    (`/dev/captcha-demo/`), which submits nothing anywhere.
+  - The export page states whether debug logs are included; in developer mode with no run given it uses the
+    latest run's logs.
+- **Abandon run; interrupted runs come back paused.** The run page has an "Abandon run" button
+  (`POST /api/runs/<id>/abandon/`): the scraper in flight is killed, the remaining sites are skipped, the run is
+  closed as `cancelled` and the page returns to `/`. The welcome page links to any running/paused run.
+  This replaces the earlier decision that a run left `running` by a closed app restarts itself on launch: it now
+  comes back `paused` with a note, so the user can resume or abandon it before any browser opens.
+- **"Cannot complete" on the CAPTCHA panel.** Next to Continue: `POST …/captcha/<id>/giveup/` sets the session to
+  `gave_up`; the worker's wait returns `None` so the runner ends the scraper and its browser, the site is marked
+  `failed` ("Cannot complete: …", also written to its debug `.log`) and the run moves on to the next site.
+- **Headless user agent.** Headless runs pass `--user-agent=Mozilla/5.0 (X11; Linux x86_64) … Chrome/158.0.0.0 Safari/537.36`
+  (`child.py`, override with `BROKER_POKER_USER_AGENT`) because default headless Chromium says `HeadlessChrome`.
+  Headed runs are untouched. The version should track the installed Chromium's major version.
+- **Rights-aware runs, site selection, always-show-scraper (after run 6).**
+  - `app/scrapers/rights.py` records which rights a restricted site offers (delete-only, opt-out-only, opt-out
+    + delete), read by hand from scraper headers because scrapers only see delete (`REMOVE_INFORMATION`); a site
+    is skipped, with the reason, when none of its rights is selected. Unlisted sites are assumed to take all four.
+  - Each site has a tick box (`SiteRunStatus.selected`): on the summary page before a run, and on the run page
+    only while it is paused and only for pending sites. Unticked sites end as "Left out by you.". A site already
+    sent in a real run (`duplicate`, from the anti-duplicate ledger) starts unticked and asks for confirmation.
+  - Practice-run sites that complete carry "Not submitted: practice run, nothing was sent." (real submission is
+    a later PR).
+  - Debug option `ScraperRun.show_scraper` (summary page, "Developer options"): every site runs headless with the
+    live viewport, reusing the CAPTCHA viewport. The viewport API is per site (`/api/runs/<id>/sites/<id>/view|input/`).
+  - Viewport speed: one DevTools connection kept per browser, unchanged frames are not resent (hash), the page
+    polls adaptively. The reCAPTCHA badge (`.grecaptcha-badge`) is ignored when looking for the CAPTCHA, so an
+    invisible reCAPTCHA falls back to the whole page instead of showing a 256x60 logo.
+  - "Cannot complete" is red and no longer asks for confirmation.
+- **Live view toggle and "your turn" state.** For debug-option runs the viewport panel is a toggle
+  ("Live view: on/off", after Abandon and a `|` separator; remembered in localStorage). A CAPTCHA always opens
+  the panel. The panel is built once per site and switches mode in place: when a CAPTCHA appears on the site
+  being watched it turns dark red (`#panel.needs`), shows Continue / Cannot complete and keeps the same picture
+  and "whole page" choice. The status line under the picture follows the mode ("No CAPTCHA box was detected…"
+  only while a CAPTCHA is being waited on).
+- **Run page polish (after run 7).** Draggable divider between the site list and the panel (width remembered;
+  rows are clipped, not re-wrapped, so row heights never change). "Full page" is now a global toggle beside
+  "Live view" (remembered; the per-site checkbox mirrors it). The tab alert stops as soon as nothing is waiting
+  on the user (answered, Cannot complete). The "your turn" red is also set inline with `!important`, and CSS/JS
+  links carry a file-mtime version (`app.middleware.asset_version`) so an old cached stylesheet can't hide it.
+- **Viewport is read-only until the scraper asks.** While a site is `in_progress` the viewport always shows the
+  whole page and the input endpoint answers 409 (and the page ignores clicks/keys); only once the scraper calls
+  `input()` (status `waiting_captcha`) does the view clip to the CAPTCHA and accept input. Before, the clip jumped
+  to any CAPTCHA the page showed, inviting the user to solve it while the scraper was still typing.
+- **Debug options (second pass).** Two independent debug options on the summary page: "Always show the scraper"
+  (`show_scraper`) and "let me solve CAPTCHAs in it" (`debug_solve`, default on). With the second off a debug run
+  is watch-only and a site that reaches a human step ends as skipped instead of waiting. In a debug run a
+  "Skip current scraper" button (`POST …/sites/<id>/skip/`, `SiteRunStatus.skip_requested`) drops the running
+  site at any time, including while it waits on a CAPTCHA; it ends "Skipped by you (debug)…".
+- **Cloudflare Turnstile view.** Turnstile draws its iframe inside a closed shadow root, invisible to page JS, so
+  the CAPTCHA clip missed it. When the JS search finds nothing, `livecapture._shadow_captcha_box` asks DevTools
+  (`DOM.getDocument pierce`) for captcha-looking iframes that sit inside a shadow root (at most once a second;
+  restricting to shadow roots keeps the reCAPTCHA badge out). Full-page interstitial challenges still show the page.
+- CSS: `[hidden]{display:none!important}` (a hidden button was still showing as an empty pill).
+- **Live view / Full page are normal run-page controls, not a debug option.** "Live view" is the run's
+  `show_scraper` flag, switchable from the run page (`POST /api/runs/<id>/live/`) and offered as an ordinary
+  checkbox on the summary page. The worker re-reads it before each site, so switching it on applies from the next
+  site that starts (the page says so). Only "let me solve CAPTCHAs in it" stays under Developer options.

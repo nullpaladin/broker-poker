@@ -1,6 +1,6 @@
 from django import forms
 
-from app.profiles.env_mapping import FIELD_LABELS, REQUIRED
+from app.profiles.env_mapping import FIELD_LABELS, REQUIRED, RIGHTS
 from src.state_privacy_request_factory.state_name_abbreviation import StateAbbreviation
 
 STATES = sorted({s.name.replace("_", " ").title() for s in StateAbbreviation})
@@ -30,24 +30,36 @@ class ContactForm(forms.Form):
 class OptionalForm(forms.Form):
     LAST_FOUR_SSN = forms.RegexField(r"^\d{4}$", label=FIELD_LABELS["LAST_FOUR_SSN"], required=False,
                                      help_text="Optional. Only 4 digits. Used by the few brokers that require it.")
-    ADVERTISING_ID = _char("ADVERTISING_ID")
     LINKEDIN_URL, FACEBOOK_URL = _char("LINKEDIN_URL"), _char("FACEBOOK_URL")
     TWITTER_URL, INSTAGRAM_URL = _char("TWITTER_URL"), _char("INSTAGRAM_URL")
     JOB_TITLE, COMPANY_NAME = _char("JOB_TITLE"), _char("COMPANY_NAME")
 
 
 class RightsForm(forms.Form):
-    delete_enabled = forms.BooleanField(
-        required=False, label="Also request deletion of my data",
-        help_text="Access, opt-out and 'list of third parties' requests are always included. "
-                  "Deletion is optional because it is permanent.")
+    rights = forms.MultipleChoiceField(
+        label="Which rights do you want to exercise?", widget=forms.CheckboxSelectMultiple,
+        choices=[(k, f"{label} — {desc}") for k, _, label, desc in RIGHTS],
+        error_messages={"required": "Select at least one right to continue."},
+        help_text="Select at least one. Deletion is permanent, so think before ticking it.")
 
 
 class CaptchaForm(forms.Form):
     captcha_mode = forms.ChoiceField(
         widget=forms.RadioSelect, label="CAPTCHAs",
         choices=[("solve", "I'll solve CAPTCHAs in the browser window (sites that need this run first)"),
-                 ("skip", "Skip every site that needs a human")])
+                 ("skip", "Skip every site that needs a human"),
+                 ("2captcha", "Solve them automatically with my 2Captcha API key")])
+    twocaptcha_api_key = forms.CharField(
+        label="2Captcha API key", required=False, max_length=64, strip=True,
+        widget=forms.PasswordInput(render_value=True, attrs={"autocomplete": "off"}),
+        help_text="Only needed for the 2Captcha option. Stored encrypted on this computer. 2Captcha receives "
+                  "CAPTCHA images only, never your details.")
+
+    def clean(self):
+        cd = super().clean()
+        if cd.get("captcha_mode") == "2captcha" and not cd.get("twocaptcha_api_key"):
+            self.add_error("twocaptcha_api_key", "Enter your 2Captcha API key, or pick another option.")
+        return cd
 
 
 STEPS = [

@@ -44,3 +44,14 @@ def test_email_batches_and_body():
     b = helper.body({"FIRST_NAME": "Jo", "LAST_NAME": "Doe", "EMAIL": "a@b.c"}, delete=False)
     assert "Email: a@b.c" in b and "Delete my personal data" not in b and "LAST" not in b
     assert "Delete my personal data" in helper.body({}, delete=True)
+
+
+def test_export_includes_debug_logs_encrypted():
+    import io
+    import zipfile
+    blob = bundle.export_bundle(PAYLOAD, "pw123456", None, debug_logs={"results.json": b'{"a": "failed"}'})
+    names = zipfile.ZipFile(io.BytesIO(blob)).namelist()
+    assert "debug_logs/results.json.enc" in names and b'"failed"' not in blob
+    plain = bundle.export_bundle(PAYLOAD, None, None, debug_logs={"a.log": b"err"})
+    assert "debug_logs/a.log" in zipfile.ZipFile(io.BytesIO(plain)).namelist()
+    assert bundle.import_bundle(blob, "pw123456")["profile"]["EMAIL"] == "a@b.c"

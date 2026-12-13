@@ -8,6 +8,16 @@ Agents work on **two areas**:
 
 App conventions: plain Django templates + one hand-written JS run page (no npm, no build step, no JS framework); every view bound to localhost; DRF only for the run-page API; tests with `pytest app/tests`.
 
+Readability (all hand-written code, both areas):
+- Use real words for names: `cleaned_data` not `cd`, `response` not `r`, `site` not `s`, `row` not `tr`. No one- or
+  two-letter or abbreviated names (`x`/`y` coordinates are fine). This covers JavaScript and templates too:
+  nothing is minified here, so optimize for the reader.
+- Don't name classes, variables, environment variables or protocol strings with unexplained initials
+  (`BP_`, `_Cdp`): spell them out (`BROKER_POKER_`, `DevToolsConnection`).
+- In user-facing text say "select"/"deselect" a checkbox, not "tick"/"untick".
+- Comment *why* a check exists when the code alone does not show it.
+- Format `app/` and `src/state_privacy_request_factory/` with `black` and `isort`; `flake8` must pass.
+
 Integration rule: never change a scraper or `super_scraper.py` just to suit the app. The app runs each scraper in a subprocess (`app/runs/child.py`) and reads scraper metadata statically (`app/scrapers/registry.py`).
 
 Hard rules (both areas):

@@ -2,7 +2,13 @@ from django.db import models
 
 
 class ScraperRun(models.Model):
-    STATUS = [("pending", "Pending"), ("running", "Running"), ("paused", "Paused"), ("complete", "Complete"), ("cancelled", "Cancelled")]
+    STATUS = [
+        ("pending", "Pending"),
+        ("running", "Running"),
+        ("paused", "Paused"),
+        ("complete", "Complete"),
+        ("cancelled", "Cancelled"),
+    ]
     status = models.CharField(max_length=12, choices=STATUS, default="pending")
     dry_run = models.BooleanField(default=True)
     delete_enabled = models.BooleanField(default=False)
@@ -15,13 +21,21 @@ class ScraperRun(models.Model):
     cancel_requested = models.BooleanField(default=False)
     pause_requested = models.BooleanField(default=False)
     pause_note = models.CharField(max_length=500, blank=True, default="")  # why the app paused the run itself
-    debug_solve = models.BooleanField(default=True)  # debug runs: a human step (CAPTCHA) is solved in the live view; off = watch only
+    debug_solve = models.BooleanField(
+        default=True
+    )  # debug runs: a human step (CAPTCHA) is solved in the live view; off = watch only
     show_scraper = models.BooleanField(default=False)  # debug: run every site with the live viewport
 
 
 class SiteRunStatus(models.Model):
-    STATUS = [("pending", "Pending"), ("in_progress", "In progress"), ("waiting_captcha", "Waiting on you"),
-              ("completed", "Completed"), ("failed", "Failed"), ("skipped", "Skipped")]
+    STATUS = [
+        ("pending", "Pending"),
+        ("in_progress", "In progress"),
+        ("waiting_captcha", "Waiting on you"),
+        ("completed", "Completed"),
+        ("failed", "Failed"),
+        ("skipped", "Skipped"),
+    ]
     run = models.ForeignKey(ScraperRun, related_name="sites", on_delete=models.CASCADE)
     slug = models.CharField(max_length=120)
     display_name = models.CharField(max_length=255)
@@ -48,6 +62,7 @@ class SiteRunStatus(models.Model):
 
 class CaptchaSession(models.Model):
     """One row per pause (input()) a scraper hits."""
+
     site_run = models.ForeignKey(SiteRunStatus, related_name="captchas", on_delete=models.CASCADE)
     kind = models.CharField(max_length=10, default="continue")  # continue | text
     prompt = models.TextField(blank=True)

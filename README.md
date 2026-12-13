@@ -5,12 +5,25 @@ Broker Poker is an application that assists users to receive a copy of and delet
 - Broker Poker is in a near-MVP status. A user can email data brokers, and a local app (`app/`, see "Run the app") now runs the web-form scrapers one at a time from a browser UI. Packaging for non-developers (installer/Docker) and 2Captcha are not done yet.
 
 # Run the app
+Prerequisites: Python 3.10 or newer, and **Chromium** (the app drives it to fill in the forms; Google Chrome also
+works). Install it with your package manager (`sudo apt install chromium`, `sudo dnf install chromium`,
+`sudo pacman -S chromium`) or, on macOS and Windows, from
+[chromium.org](https://www.chromium.org/getting-involved/download-chromium/).
+
 ```bash
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt -r requirements-app.txt
 python -m app        # opens http://127.0.0.1:8000
 ```
 The app starts in **practice-run mode** (fills forms, never submits). Sending real requests requires an explicit confirmation on the pre-run screen. Your profile is stored encrypted on your machine only.
+
+## Developer mode
+`BROKER_POKER_DEV=1 python -m app` adds, at the bottom of the welcome page, buttons to reset the profile, load it
+from `.env`, and **try the live CAPTCHA view** on a local demo page (nothing is sent anywhere). It also shows each
+site's slug in the pre-run list and includes debug logs in exports.
+
+- `python -m app.scrapers [text]` lists the scraper slugs, to copy into "Developer options → Only these sites".
+- The export file format is described in [docs/export_format.md](docs/export_format.md).
 
 # Acronyms
 - DSAR: Data Subject Access Request (the method of communication from a consumer to a controller in order to exercise data privacy rights)

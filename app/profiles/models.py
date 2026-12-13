@@ -5,8 +5,11 @@ from django.db import models
 
 from app import paths
 
-CAPTCHA_MODES = [("solve", "Solve CAPTCHAs in the browser window"), ("skip", "Skip sites that need a human"),
-                 ("2captcha", "Solve with my 2Captcha API key")]
+CAPTCHA_MODES = [
+    ("solve", "Solve CAPTCHAs in the browser window"),
+    ("skip", "Skip sites that need a human"),
+    ("2captcha", "Solve with my 2Captcha API key"),
+]
 DEFAULT_RIGHTS = ["access", "opt_out", "list_of_third_parties"]
 
 
@@ -17,6 +20,7 @@ def _fernet() -> Fernet:
 class Profile(models.Model):
     """Single local profile. PII lives in an encrypted blob; only the state is plaintext
     (needed for rights gating and harmless on its own)."""
+
     encrypted_pii = models.BinaryField(default=b"")
     state = models.CharField(max_length=40, blank=True)
     delete_enabled = models.BooleanField(default=False)

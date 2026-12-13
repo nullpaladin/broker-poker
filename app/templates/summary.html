@@ -3,9 +3,9 @@
 <div class="card"><strong>{{ n_run }}</strong> sites will run, <strong>{{ n_skip }}</strong> are skipped (struck through below).
 {% if n_human %}<p><strong>{{ n_human }}</strong> of them need you to solve a CAPTCHA or verification step. They run <strong>first</strong>, in a visible browser window, so you can handle them and then leave the rest unattended. Keep this page open.</p>{% endif %}
 <p class="muted">Rights: {{ rights_text }}. <a href="{% url 'step' key='rights' %}">change</a> · <a href="{% url 'step' key='identity' %}">edit details</a></p>
-<details><summary>Show the sites (untick any you want to leave out)</summary><div class="sitelist"><table>{% for r in rows %}<tr {% if r.skipped %}class="struck"{% endif %}><td class="pickcell">{% if not r.skipped %}<input type="checkbox" form="runform" name="site" value="{{ r.info.slug }}" class="pick" {% if not r.duplicate %}checked{% endif %} {% if r.duplicate %}data-dup="1"{% endif %} aria-label="Run {{ r.info.display_name }}">{% endif %}</td><td>{{ r.info.display_name }}{% if r.info.needs_human and not r.skipped %} <span title="needs you">⏳</span>{% endif %}</td><td class="why muted">{% if r.duplicate and not r.skipped %}Already sent in an earlier run. Tick it to send again.{% else %}{{ r.reason }}{% endif %}</td></tr>{% endfor %}</table></div></details></div>
-<script>document.querySelectorAll(".pick[data-dup]").forEach(function (b) { b.addEventListener("click", function () {
-  if (b.checked && !confirm("This site was already sent a real request. Send it another one?")) b.checked = false; }); });</script>
+<details><summary>Show the sites (deselect any you want to leave out)</summary><div class="sitelist"><table>{% for row in rows %}<tr {% if row.skipped %}class="struck"{% endif %}><td class="pickcell">{% if not row.skipped %}<input type="checkbox" form="runform" name="site" value="{{ row.info.slug }}" class="pick" {% if not row.duplicate %}checked{% endif %} {% if row.duplicate %}data-dup="1"{% endif %} aria-label="Run {{ row.info.display_name }}">{% endif %}</td><td>{{ row.info.display_name }}{% if row.info.needs_human and not row.skipped %} <span title="needs you">⏳</span>{% endif %}{% if dev %} <code>{{ row.info.slug }}</code>{% endif %}</td><td class="why muted">{% if row.duplicate and not row.skipped %}Already sent in an earlier run. Select it to send again.{% else %}{{ row.reason }}{% endif %}</td></tr>{% endfor %}</table></div></details></div>
+<script>document.querySelectorAll(".pick[data-dup]").forEach(function (box) { box.addEventListener("click", function () {
+  if (box.checked && !confirm("This site was already sent a real request. Send it another one?")) box.checked = false; }); });</script>
 <form method="post" id="runform">{% csrf_token %}<input type="hidden" name="site_list" value="1">
 <div class="card"><label style="margin-top:0">How do you want to run?</label>
 <div class="row"><input type="radio" id="m1" name="mode" value="practice" checked> <label for="m1"><strong>Practice run</strong> — fill the forms and take screenshots, never submit (recommended first)</label></div>
@@ -13,14 +13,15 @@
 <div class="row warn"><input type="checkbox" id="cl" name="confirm_live"> <label for="cl">I understand real requests are sent to each broker and each broker will only ever receive one.</label></div>
 <div class="row"><input type="checkbox" id="ss" name="show_scraper"> <label for="ss">Show the scraper live in the run page for every site, not only CAPTCHA steps. You can switch this on or off while the run is going.</label></div>
 <details><summary class="muted">Developer options</summary><label>Only these sites</label><input type="text" name="only" placeholder="slug1, slug2">
-<div class="row"><input type="checkbox" id="ds" name="debug_solve" checked> <label for="ds">Let me solve CAPTCHAs in the live view. Untick to only watch: a site that reaches a CAPTCHA then stops. (Only used when the live view is on.)</label></div></details></div>
+<p class="muted">Each site's slug is shown next to its name in the list above; <code>python -m app.scrapers</code> prints them all.</p>
+<div class="row"><input type="checkbox" id="ds" name="debug_solve" checked> <label for="ds">Let me solve CAPTCHAs in the live view. Deselect to only watch: a site that reaches a CAPTCHA then stops. (Only used when the live view is on.)</label></div></details></div>
 <button>Start</button></form>
 <h2>Brokers that only take email</h2>
 <p>Send these while the run works. Open each batch in your email client (recipients are in BCC), then paste the message.</p>
-{% if email_state_warning %}<div class="warn">This message is written for <strong>Minnesota</strong> law. Edit it for your state before sending.</div>{% endif %}
+{% if no_law %}<div class="warn">Your state has no privacy law to cite, so this message makes the request without one.</div>{% else %}<p class="muted">The message cites your state's privacy law and asks only for the rights you selected that it grants. Only the Minnesota wording has had a close look: check the citations before sending.</p>{% endif %}
 <div class="card"><label style="margin-top:0">Subject</label><input type="text" readonly value="{{ email_subject }}">
 <label>Message</label><textarea class="mono" readonly rows="12" id="mailbody">{{ email_body }}</textarea>
 <div class="actions"><button type="button" class="secondary" onclick="navigator.clipboard.writeText(document.getElementById('mailbody').value)">Copy message</button></div></div>
-{% for b in email_batches %}<div class="card"><strong>Batch {{ b.n }}</strong> <span class="muted">({{ b.count }} recipients)</span>
-<div class="actions"><a class="btn secondary" href="{{ b.mailto }}">Open in email app</a><button type="button" class="secondary" data-copy="{{ b.to }}" onclick="navigator.clipboard.writeText(this.dataset.copy)">Copy recipients</button></div></div>{% endfor %}
+{% for batch in email_batches %}<div class="card"><strong>Batch {{ batch.n }}</strong> <span class="muted">({{ batch.count }} recipients)</span>
+<div class="actions"><a class="btn secondary" href="{{ batch.mailto }}">Open in email app</a><button type="button" class="secondary" data-copy="{{ batch.to }}" onclick="navigator.clipboard.writeText(this.dataset.copy)">Copy recipients</button></div></div>{% endfor %}
 {% endblock %}

@@ -1298,3 +1298,16 @@ built this way":
   `show_scraper` flag, switchable from the run page (`POST /api/runs/<id>/live/`) and offered as an ordinary
   checkbox on the summary page. The worker re-reads it before each site, so switching it on applies from the next
   site that starts (the page says so). Only "let me solve CAPTCHAs in it" stays under Developer options.
+- **PR #56 review changes (2026-12).**
+  - The environment variables the app's processes share are spelled `BROKER_POKER_*` (were `BP_*`); they and other
+    values needing upkeep (headless user agent) are in `app/config.py`.
+  - The email is generated per state by `src/state_privacy_request_factory/email_request.py` from
+    `state_privacy_data.json` (both data files copied unchanged from PR #54, which replaces the two old state enums).
+  - The restricted-rights table moved out of the app to `src/dsar/restricted_rights.json`. PR #54's
+    `scraper_info.json` could replace it once merged.
+  - Profiles store `ADVERTISING_IDS` only; scrapers still receive the first as `ADVERTISING_ID`, which is what
+    `SuperScraper` reads.
+  - Chromium is preferred over Chrome when both are installed.
+  - Each scraper's process tree is killed through `app/runs/process_tree.py` (process group, or a Windows Job Object).
+  - A pause asked for during the last selected site still pauses while deselected sites remain.
+  - The live view's headless window is 1280x1600.

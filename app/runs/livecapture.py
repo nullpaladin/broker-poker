@@ -1,12 +1,13 @@
 """Live view of a CAPTCHA in a headless scraper browser.
 
-The scraper's Chromium listens on 127.0.0.1:<port> (``BP_DEBUG_PORT``, see child.py). While a site waits
+The scraper's Chromium listens on 127.0.0.1:<port> (``BROKER_POKER_DEBUG_PORT``, see child.py). While a site waits
 for a human we open a second DevTools connection to its page, screenshot just the CAPTCHA (or the whole
 viewport) and replay the user's clicks/keys. Everything stays on localhost; no scraper code is touched.
 """
+
 import hashlib
-import re
 import json
+import re
 import socket
 import threading
 import time
@@ -24,9 +25,9 @@ class LiveViewError(Exception):
 
 
 def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    with socket.socket() as server:
+        server.bind(("127.0.0.1", 0))
+        return server.getsockname()[1]
 
 
 def register(site_id: int, port: int) -> None:
@@ -49,78 +50,93 @@ def port_for(site_id: int):
 # Visible captcha-looking nodes -> one padded box, scrolled into view. Falls back to the whole viewport
 # (Turnstile can hide in a closed shadow root, and some sites use plain custom widgets).
 _MEASURE = """(function (full) {
-  var sel = 'iframe[src*="recaptcha"],iframe[src*="hcaptcha"],iframe[src*="challenges.cloudflare"],' +
-            'iframe[src*="captcha" i],img[src*="captcha" i],img[id*="captcha" i],input[name*="captcha" i],input[id*="captcha" i]';
-  function shown(e) {
-    for (var n = e; n && n.nodeType === 1; n = n.parentElement) {
-      var s = getComputedStyle(n);
-      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return false;
+  var selector = 'iframe[src*="recaptcha"],iframe[src*="hcaptcha"],iframe[src*="challenges.cloudflare"],' +
+            'iframe[src*="captcha" i],img[src*="captcha" i],img[id*="captcha" i],' +
+            'input[name*="captcha" i],input[id*="captcha" i]';
+  function shown(element) {
+    for (var node = element; node && node.nodeType === 1; node = node.parentElement) {
+      var style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
     }
     return true;
   }
-  var vw = innerWidth, vh = innerHeight, box = null;
-  if (!full) document.querySelectorAll(sel).forEach(function (e) {
-    var r = e.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2 || r.bottom + scrollY <= 0 || !shown(e) || e.closest('.grecaptcha-badge')) return;  // the badge is only a logo
-    box = box ? {l: Math.min(box.l, r.left + scrollX), t: Math.min(box.t, r.top + scrollY),
-                 r: Math.max(box.r, r.right + scrollX), b: Math.max(box.b, r.bottom + scrollY)}
-              : {l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY};
+  var viewWidth = innerWidth, viewHeight = innerHeight, box = null;
+  if (!full) document.querySelectorAll(selector).forEach(function (element) {
+    var rect = element.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2 || rect.bottom + scrollY <= 0 || !shown(element) ||
+        element.closest('.grecaptcha-badge')) return;  // the badge is only a logo
+    var found = {left: rect.left + scrollX, top: rect.top + scrollY,
+                 right: rect.right + scrollX, bottom: rect.bottom + scrollY};
+    box = box ? {left: Math.min(box.left, found.left), top: Math.min(box.top, found.top),
+                 right: Math.max(box.right, found.right), bottom: Math.max(box.bottom, found.bottom)} : found;
   });
-  if (!box) return {found: false, x: 0, y: 0, w: vw, h: vh, sx: scrollX, sy: scrollY};
-  var pad = 8, h = box.b - box.t + 2 * pad;
-  if (h <= vh && (box.t - pad < scrollY || box.b + pad > scrollY + vh)) scrollTo(scrollX, Math.max(0, box.t - (vh - h) / 2));
-  var x = Math.max(0, box.l - scrollX - pad), y = Math.max(0, box.t - scrollY - pad);
-  return {found: true, x: x, y: y, w: Math.min(vw - x, box.r - box.l + 2 * pad), h: Math.min(vh - y, h), sx: scrollX, sy: scrollY};
+  if (!box) return {found: false, x: 0, y: 0, w: viewWidth, h: viewHeight, sx: scrollX, sy: scrollY};
+  var pad = 8, height = box.bottom - box.top + 2 * pad;
+  if (height <= viewHeight && (box.top - pad < scrollY || box.bottom + pad > scrollY + viewHeight))
+    scrollTo(scrollX, Math.max(0, box.top - (viewHeight - height) / 2));
+  var x = Math.max(0, box.left - scrollX - pad), y = Math.max(0, box.top - scrollY - pad);
+  return {found: true, x: x, y: y, w: Math.min(viewWidth - x, box.right - box.left + 2 * pad),
+          h: Math.min(viewHeight - y, height), sx: scrollX, sy: scrollY};
 })"""
 
 
 _CAPTCHA_SRC = re.compile(r"challenges\.cloudflare|turnstile|recaptcha|hcaptcha|captcha", re.I)
 
 
-def _shadow_captcha_box(c) -> dict | None:
+def _shadow_captcha_box(connection) -> dict | None:
     """Cloudflare Turnstile (and some other widgets) draw their iframe inside a *closed* shadow root, which page
     JavaScript cannot see. DevTools can, so look through it. Only iframes inside a shadow root count here, which
     also keeps the small reCAPTCHA badge (an ordinary iframe) from being mistaken for the challenge.
     Returns the iframe's box in viewport coordinates, or None."""
-    doc = c.call("DOM.getDocument", depth=-1, pierce=True)["root"]
-    hits: list[int] = []
+    document = connection.call("DOM.getDocument", depth=-1, pierce=True)["root"]
+    captcha_node_ids: list[int] = []
 
-    def walk(n, in_shadow):
-        if n.get("nodeName") == "IFRAME" and in_shadow:
-            a = n.get("attributes") or []
-            attrs = dict(zip(a[::2], a[1::2]))
-            if _CAPTCHA_SRC.search(attrs.get("src", "") + " " + attrs.get("title", "")):
-                hits.append(n["nodeId"])
-        for k in n.get("children") or []:
-            walk(k, in_shadow)
-        for k in n.get("shadowRoots") or []:
-            walk(k, True)
-        if n.get("contentDocument"):
-            walk(n["contentDocument"], in_shadow)
-    walk(doc, False)
+    def walk(node, in_shadow):
+        if node.get("nodeName") == "IFRAME" and in_shadow:
+            flat = node.get("attributes") or []  # [name, value, name, value, ...]
+            attributes = dict(zip(flat[::2], flat[1::2]))
+            if _CAPTCHA_SRC.search(attributes.get("src", "") + " " + attributes.get("title", "")):
+                captcha_node_ids.append(node["nodeId"])
+        for child in node.get("children") or []:
+            walk(child, in_shadow)
+        for shadow_root in node.get("shadowRoots") or []:
+            walk(shadow_root, True)
+        if node.get("contentDocument"):
+            walk(node["contentDocument"], in_shadow)
+
+    walk(document, False)
     box = None
-    for nid in hits:
+    for node_id in captcha_node_ids:
         try:
-            q = c.call("DOM.getBoxModel", nodeId=nid)["model"]["border"]
+            quad = connection.call("DOM.getBoxModel", nodeId=node_id)["model"]["border"]
         except LiveViewError:
             continue
-        xs, ys = q[0::2], q[1::2]
-        l, t, r, b = min(xs), min(ys), max(xs), max(ys)
-        if r - l < 2 or b - t < 2:
+        xs, ys = quad[0::2], quad[1::2]
+        left, top, right, bottom = min(xs), min(ys), max(xs), max(ys)
+        if right - left < 2 or bottom - top < 2:
             continue
-        box = {"l": l, "t": t, "r": r, "b": b} if not box else {
-            "l": min(box["l"], l), "t": min(box["t"], t), "r": max(box["r"], r), "b": max(box["b"], b)}
+        if box:
+            box = {
+                "left": min(box["left"], left),
+                "top": min(box["top"], top),
+                "right": max(box["right"], right),
+                "bottom": max(box["bottom"], bottom),
+            }
+        else:
+            box = {"left": left, "top": top, "right": right, "bottom": bottom}
     return box
 
 
-class _Cdp:
+class DevToolsConnection:
+    """A Chrome DevTools Protocol websocket to the first page of the browser listening on ``port``."""
+
     def __init__(self, port: int):
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=3) as r:
-                targets = json.load(r)
-        except OSError as e:
-            raise LiveViewError(f"the scraper's browser is not reachable ({e})")
-        pages = [t for t in targets if t.get("type") == "page" and t.get("webSocketDebuggerUrl")]
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=3) as response:
+                targets = json.load(response)
+        except OSError as error:
+            raise LiveViewError(f"the scraper's browser is not reachable ({error})")
+        pages = [target for target in targets if target.get("type") == "page" and target.get("webSocketDebuggerUrl")]
         if not pages:
             raise LiveViewError("the scraper's browser has no open page yet")
         self.target = pages[0]["id"]
@@ -133,8 +149,8 @@ class _Cdp:
         if time.monotonic() - self.checked < 2:
             return True
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=3) as r:
-                pages = [t for t in json.load(r) if t.get("type") == "page"]
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=3) as response:
+                pages = [target for target in json.load(response) if target.get("type") == "page"]
         except OSError:
             return False
         self.checked = time.monotonic()
@@ -145,11 +161,11 @@ class _Cdp:
         self.ws.send(json.dumps({"id": self._id, "method": method, "params": params}))
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
-            msg = json.loads(self.ws.recv(timeout=15))
-            if msg.get("id") == self._id:
-                if "error" in msg:
-                    raise LiveViewError(msg["error"].get("message", "DevTools error"))
-                return msg.get("result", {})
+            message = json.loads(self.ws.recv(timeout=15))
+            if message.get("id") == self._id:
+                if "error" in message:
+                    raise LiveViewError(message["error"].get("message", "DevTools error"))
+                return message.get("result", {})
         raise LiveViewError("timed out waiting for the browser")
 
     def close(self):
@@ -159,32 +175,32 @@ class _Cdp:
             pass
 
 
-_conns: dict[int, "_Cdp"] = {}
+_connections: dict[int, "DevToolsConnection"] = {}
 _port_locks: dict[int, threading.Lock] = {}
 
 
 def _drop(port: int) -> None:
     with _lock:
-        c = _conns.pop(port, None)
-    if c:
-        c.close()
+        connection = _connections.pop(port, None)
+    if connection:
+        connection.close()
 
 
-def _with_connection(port: int, fn):
-    """Run fn(cdp) on a connection that is kept open between calls (a fresh one per frame costs more than
-    the screenshot). Reconnects once if the browser closed it or opened a new page."""
+def _with_connection(port: int, action):
+    """Run action(connection) on a connection that is kept open between calls (a fresh one per frame costs more
+    than the screenshot). Reconnects once if the browser closed it or opened a new page."""
     with _lock:
-        lock = _port_locks.setdefault(port, threading.Lock())
-    with lock:
+        port_lock = _port_locks.setdefault(port, threading.Lock())
+    with port_lock:
         for attempt in (0, 1):
             try:
-                c = _conns.get(port)
-                if c is not None and not c.still_current(port):
+                connection = _connections.get(port)
+                if connection is not None and not connection.still_current(port):
                     _drop(port)
-                    c = None
-                if c is None:
-                    c = _conns[port] = _Cdp(port)
-                return fn(c)
+                    connection = None
+                if connection is None:
+                    connection = _connections[port] = DevToolsConnection(port)
+                return action(connection)
             except (WebSocketException, OSError, TimeoutError):
                 _drop(port)
                 if attempt:
@@ -194,83 +210,133 @@ def _with_connection(port: int, fn):
 def snapshot(port: int, full: bool = False, known: str = "") -> dict:
     """{image: base64 jpeg, hash, vx, vy, w, h, found} — vx/vy locate the image in viewport coordinates.
     With ``known`` (the hash of the frame the caller already has) an unchanged frame omits the image."""
-    def go(c):
-        res = c.call("Runtime.evaluate", expression=f"({_MEASURE})({'true' if full else 'false'})", returnByValue=True)
-        m = res.get("result", {}).get("value")
-        if not m:
+
+    def capture(connection):
+        result = connection.call(
+            "Runtime.evaluate", expression=f"({_MEASURE})({'true' if full else 'false'})", returnByValue=True
+        )
+        area = result.get("result", {}).get("value")
+        if not area:
             raise LiveViewError("could not measure the page")
-        if not full and not m["found"] and time.monotonic() - getattr(c, "shadow_checked", 0) > 1:
-            c.shadow_checked = time.monotonic()  # looking through shadow roots is slower: at most once a second
+        search_shadow = not full and not area["found"]
+        if search_shadow and time.monotonic() - getattr(connection, "shadow_checked", 0) > 1:
+            connection.shadow_checked = time.monotonic()  # slower, so at most once a second
             try:
-                c.shadow_box = _shadow_captcha_box(c)
+                connection.shadow_box = _shadow_captcha_box(connection)
             except LiveViewError:
-                c.shadow_box = None
-        sb = getattr(c, "shadow_box", None) if not full and not m["found"] else None
-        if sb:  # viewport coordinates of a CAPTCHA that page scripts cannot see
-            pad, vw, vh = 8, m["w"], m["h"]
-            x, y = max(0, sb["l"] - pad), max(0, sb["t"] - pad)
-            m = dict(m, found=True, x=x, y=y, w=min(vw - x, sb["r"] - sb["l"] + 2 * pad), h=min(vh - y, sb["b"] - sb["t"] + 2 * pad))
-        shot = c.call("Page.captureScreenshot", format="jpeg", quality=70, captureBeyondViewport=False,
-                      optimizeForSpeed=True, clip={"x": m["x"] + m["sx"], "y": m["y"] + m["sy"],
-                                                   "width": max(1, m["w"]), "height": max(1, m["h"]), "scale": 1})
-        h = hashlib.md5(shot["data"].encode()).hexdigest()
-        out = {"hash": h, "vx": m["x"], "vy": m["y"], "w": m["w"], "h": m["h"], "found": m["found"]}
-        if h != known:
-            out["image"] = shot["data"]
-        return out
-    return _with_connection(port, go)
+                connection.shadow_box = None
+        shadow_box = getattr(connection, "shadow_box", None) if search_shadow else None
+        if shadow_box:  # viewport coordinates of a CAPTCHA that page scripts cannot see
+            pad, view_width, view_height = 8, area["w"], area["h"]
+            x, y = max(0, shadow_box["left"] - pad), max(0, shadow_box["top"] - pad)
+            area = dict(
+                area,
+                found=True,
+                x=x,
+                y=y,
+                w=min(view_width - x, shadow_box["right"] - shadow_box["left"] + 2 * pad),
+                h=min(view_height - y, shadow_box["bottom"] - shadow_box["top"] + 2 * pad),
+            )
+        clip = {
+            "x": area["x"] + area["sx"],
+            "y": area["y"] + area["sy"],
+            "width": max(1, area["w"]),
+            "height": max(1, area["h"]),
+            "scale": 1,
+        }
+        shot = connection.call(
+            "Page.captureScreenshot",
+            format="jpeg",
+            quality=70,
+            captureBeyondViewport=False,
+            optimizeForSpeed=True,
+            clip=clip,
+        )
+        digest = hashlib.md5(shot["data"].encode()).hexdigest()
+        frame = {
+            "hash": digest,
+            "vx": area["x"],
+            "vy": area["y"],
+            "w": area["w"],
+            "h": area["h"],
+            "found": area["found"],
+        }
+        if digest != known:
+            frame["image"] = shot["data"]
+        return frame
+
+    return _with_connection(port, capture)
 
 
-_KEYS = {"Backspace": (8, "Backspace"), "Tab": (9, "Tab"), "Enter": (13, "Enter"), "Escape": (27, "Escape"),
-         "Delete": (46, "Delete"), "ArrowLeft": (37, "ArrowLeft"), "ArrowUp": (38, "ArrowUp"),
-         "ArrowRight": (39, "ArrowRight"), "ArrowDown": (40, "ArrowDown"), "Home": (36, "Home"), "End": (35, "End")}
+_KEYS = {
+    "Backspace": (8, "Backspace"),
+    "Tab": (9, "Tab"),
+    "Enter": (13, "Enter"),
+    "Escape": (27, "Escape"),
+    "Delete": (46, "Delete"),
+    "ArrowLeft": (37, "ArrowLeft"),
+    "ArrowUp": (38, "ArrowUp"),
+    "ArrowRight": (39, "ArrowRight"),
+    "ArrowDown": (40, "ArrowDown"),
+    "Home": (36, "Home"),
+    "End": (35, "End"),
+}
 
 
-def send_input(port: int, ev: dict) -> None:
-    """ev: click {x,y,vx,vy} | key {key} | text {text} | scroll {x,y,vx,vy,dy}. Coordinates are
+def send_input(port: int, event: dict) -> None:
+    """event: click {x,y,vx,vy} | key {key} | text {text} | scroll {x,y,vx,vy,dy}. Coordinates are
     relative to the last frame (x,y) plus the frame's viewport origin (vx,vy)."""
-    kind = ev.get("type")
+    kind = event.get("type")
 
-    def go(c):
+    def replay(connection):
         if kind in ("click", "scroll"):
-            x = float(ev["x"]) + float(ev.get("vx", 0))
-            y = float(ev["y"]) + float(ev.get("vy", 0))
+            x = float(event["x"]) + float(event.get("vx", 0))
+            y = float(event["y"]) + float(event.get("vy", 0))
             if not (0 <= x <= 10000 and 0 <= y <= 10000):
                 raise LiveViewError("coordinates out of range")
             if kind == "scroll":
-                c.call("Input.dispatchMouseEvent", type="mouseWheel", x=x, y=y, deltaX=0,
-                       deltaY=max(-2000, min(2000, float(ev.get("dy", 0)))))
+                connection.call(
+                    "Input.dispatchMouseEvent",
+                    type="mouseWheel",
+                    x=x,
+                    y=y,
+                    deltaX=0,
+                    deltaY=max(-2000, min(2000, float(event.get("dy", 0)))),
+                )
                 return
-            c.call("Input.dispatchMouseEvent", type="mouseMoved", x=x - 4, y=y - 3)
-            c.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)
+            connection.call("Input.dispatchMouseEvent", type="mouseMoved", x=x - 4, y=y - 3)
+            connection.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)
             time.sleep(0.02)
-            c.call("Input.dispatchMouseEvent", type="mousePressed", x=x, y=y, button="left", clickCount=1, buttons=1)
+            connection.call(
+                "Input.dispatchMouseEvent", type="mousePressed", x=x, y=y, button="left", clickCount=1, buttons=1
+            )
             time.sleep(0.03)
-            c.call("Input.dispatchMouseEvent", type="mouseReleased", x=x, y=y, button="left", clickCount=1)
+            connection.call("Input.dispatchMouseEvent", type="mouseReleased", x=x, y=y, button="left", clickCount=1)
         elif kind == "key":
-            key = str(ev.get("key", ""))
+            key = str(event.get("key", ""))
             if key in _KEYS:
-                vk, code = _KEYS[key]
-                base = {"key": key, "code": code, "windowsVirtualKeyCode": vk, "nativeVirtualKeyCode": vk}
-                c.call("Input.dispatchKeyEvent", type="rawKeyDown", **base)
-                c.call("Input.dispatchKeyEvent", type="keyUp", **base)
+                key_code, code = _KEYS[key]
+                base = {"key": key, "code": code, "windowsVirtualKeyCode": key_code, "nativeVirtualKeyCode": key_code}
+                connection.call("Input.dispatchKeyEvent", type="rawKeyDown", **base)
+                connection.call("Input.dispatchKeyEvent", type="keyUp", **base)
             elif len(key) == 1:
-                c.call("Input.dispatchKeyEvent", type="keyDown", key=key, text=key)
-                c.call("Input.dispatchKeyEvent", type="keyUp", key=key)
+                connection.call("Input.dispatchKeyEvent", type="keyDown", key=key, text=key)
+                connection.call("Input.dispatchKeyEvent", type="keyUp", key=key)
             else:
                 raise LiveViewError("unsupported key")
         elif kind == "text":
-            c.call("Input.insertText", text=str(ev.get("text", ""))[:200])
+            connection.call("Input.insertText", text=str(event.get("text", ""))[:200])
         else:
             raise LiveViewError("unknown input type")
-    return _with_connection(port, go)
+
+    return _with_connection(port, replay)
 
 
-def encode_jpeg_response(snap: dict) -> dict:
+def encode_jpeg_response(frame: dict) -> dict:
     """Frame for the API: a data URL (absent when unchanged) plus the geometry the client needs for click mapping."""
-    out = {k: snap[k] for k in ("hash", "vx", "vy", "w", "h", "found")}
-    if "image" in snap:
-        out["image"] = "data:image/jpeg;base64," + snap["image"]
+    response = {key: frame[key] for key in ("hash", "vx", "vy", "w", "h", "found")}
+    if "image" in frame:
+        response["image"] = "data:image/jpeg;base64," + frame["image"]
     else:
-        out["same"] = True
-    return out
+        response["same"] = True
+    return response

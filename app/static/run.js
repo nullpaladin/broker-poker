@@ -1,309 +1,649 @@
+// The live run page: polls the run's status, paints the site list, and shows the panel for the site
+// that is being watched or is waiting on the user. window.RUN_CONFIG = {run, dry, show} comes from run.html.
 (function () {
   var ICON = {pending: "·", in_progress: "🔄", waiting_captcha: "⏳", completed: "✅", failed: "❌", skipped: "➖"};
-  var since = "", done = false, timer = null, status = {}, notified = {}, flash = null, baseTitle = document.title;
-  var rows = {}, panel = document.getElementById("panel"), siteState = {}, runState = "";
-  document.querySelectorAll(".site").forEach(function (el) { rows[el.dataset.id] = el; });
+  var SPECIAL_KEYS = ["Backspace", "Tab", "Enter", "Escape", "Delete", "ArrowLeft", "ArrowUp", "ArrowRight",
+                      "ArrowDown", "Home", "End"];
+  var runUrl = "/api/runs/" + RUN_CONFIG.run;
 
-  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
-  function notify(msg) {
-    try { if ("Notification" in window && Notification.permission === "granted") new Notification("Broker Poker", {body: msg}); } catch (e) {}
-    if (!flash) { var on = false; flash = setInterval(function () { document.title = (on = !on) ? "❗ " + msg : baseTitle; }, 1000); }
+  var lastUpdate = "", finished = false, pollTimer = null, runState = "";
+  var siteStatus = {};   // site id -> status
+  var siteState = {};    // site id -> {status, selected, duplicate, name}
+  var notified = {};     // "<site id>:<captcha id>" already announced
+  var flashTimer = null, baseTitle = document.title;
+  var rows = {};         // site id -> row element
+  document.querySelectorAll(".site").forEach(function (row) { rows[row.dataset.id] = row; });
+
+  var panel = document.getElementById("panel");
+  var pauseButton = document.getElementById("pause"), pauseMessage = document.getElementById("pausemsg");
+  var abandonButton = document.getElementById("abandon");
+  var liveViewButton = document.getElementById("liveview"), fullPageButton = document.getElementById("fullpage");
+  var skipButton = document.getElementById("skipcur");
+
+  function element(id) { return document.getElementById(id); }
+
+  function escapeHtml(text) {
+    var holder = document.createElement("div");
+    holder.textContent = text == null ? "" : text;
+    return holder.innerHTML;
   }
-  function clearFlash() { if (flash) { clearInterval(flash); flash = null; } document.title = baseTitle; }
+
+  function csrfToken() {
+    var match = document.cookie.match(/csrftoken=([^;]+)/);
+    return match ? match[1] : "";
+  }
+
+  // POST JSON to an endpoint of this run.
+  function postToRun(path, body) {
+    return fetch(runUrl + path, {
+      method: "POST", credentials: "same-origin",
+      headers: {"Content-Type": "application/json", "X-CSRFToken": csrfToken()},
+      body: JSON.stringify(body || {})
+    });
+  }
+
+  // ---- Notifications ---------------------------------------------------------------------------------
+
+  function notify(message) {
+    try {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Broker Poker", {body: message});
+      }
+    } catch (error) {}
+    if (!flashTimer) {
+      var showingAlert = false;
+      flashTimer = setInterval(function () {
+        showingAlert = !showingAlert;
+        document.title = showingAlert ? "❗ " + message : baseTitle;
+      }, 1000);
+    }
+  }
+
+  function clearFlash() {
+    if (flashTimer) { clearInterval(flashTimer); flashTimer = null; }
+    document.title = baseTitle;
+  }
+
   window.addEventListener("focus", clearFlash);
-  try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
+  try {
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  } catch (error) {}
 
-  // The tick box says whether the site is part of the run. It can only be changed while the run is paused
+  // ---- Site list -------------------------------------------------------------------------------------
+
+  // The checkbox says whether the site is part of the run. It can only be changed while the run is paused
   // (the site must still be pending); a site that was already sent asks for confirmation first.
-  function paintPick(id) {
-    var el = rows[id], pick = el && el.querySelector(".pick"), s = siteState[id]; if (!pick || !s) return;
-    pick.checked = s.status === "pending" ? s.selected : s.status !== "skipped";
-    pick.disabled = !(runState === "paused" && s.status === "pending");
-    pick.title = pick.disabled ? (s.status === "pending" ? "Pause the run to change this" : "") : (s.duplicate ? "Already sent in an earlier run" : "Include in this run");
+  function paintCheckbox(id) {
+    var row = rows[id], checkbox = row && row.querySelector(".pick"), site = siteState[id];
+    if (!checkbox || !site) return;
+    checkbox.checked = site.status === "pending" ? site.selected : site.status !== "skipped";
+    checkbox.disabled = !(runState === "paused" && site.status === "pending");
+    if (checkbox.disabled) {
+      checkbox.title = site.status === "pending" ? "Pause the run to change this" : "";
+    } else {
+      checkbox.title = site.duplicate ? "Already sent in an earlier run" : "Include in this run";
+    }
   }
-  function bindPicks() {
+
+  function bindCheckboxes() {
     Object.keys(rows).forEach(function (id) {
-      var pick = rows[id].querySelector(".pick"); if (!pick) return;
-      pick.addEventListener("change", function () {
-        var s = siteState[id], want = pick.checked;
-        if (want && s.duplicate && !confirm(s.name + " was already sent a real request in an earlier run. Send it again?")) { pick.checked = false; return; }
-        pick.disabled = true;
-        fetch("/api/runs/" + BP.run + "/sites/" + id + "/select/", {method: "POST", credentials: "same-origin",
-          headers: {"Content-Type": "application/json", "X-CSRFToken": csrf()}, body: JSON.stringify({selected: want})})
-          .then(function (r) { if (!r.ok) throw new Error(r.status); poll(); })
-          .catch(function (e) { msg.textContent = "Couldn't change that site (" + e.message + ")."; pick.checked = !want; paintPick(id); });
+      var checkbox = rows[id].querySelector(".pick");
+      if (!checkbox) return;
+      checkbox.addEventListener("change", function () {
+        var site = siteState[id], wanted = checkbox.checked;
+        if (wanted && site.duplicate &&
+            !confirm(site.name + " was already sent a real request in an earlier run. Send it again?")) {
+          checkbox.checked = false;
+          return;
+        }
+        checkbox.disabled = true;
+        postToRun("/sites/" + id + "/select/", {selected: wanted})
+          .then(function (response) {
+            if (!response.ok) throw new Error(response.status);
+            poll();
+          })
+          .catch(function (error) {
+            pauseMessage.textContent = "Couldn't change that site (" + error.message + ").";
+            checkbox.checked = !wanted;
+            paintCheckbox(id);
+          });
       });
     });
   }
-  function paintRow(s) {
-    var el = rows[s.id]; if (!el) return;
-    status[s.id] = s.status;
-    siteState[s.id] = {status: s.status, selected: s.selected, duplicate: s.duplicate, name: s.name};
-    el.classList.toggle("off", s.status === "pending" && !s.selected);
-    el.className = "site " + s.status + (s.status === "pending" && !s.selected ? " off" : "");
-    el.querySelector(".st").textContent = ICON[s.status] + (s.warnings && s.status === "completed" ? "⚠" : "");
-    el.querySelector(".nt").textContent = s.note || "";
-    var open = el.querySelector("details") && el.querySelector("details").open;
-    var shots = (s.screenshots || []).map(function (p) {
-      var u = "/runs/" + BP.run + "/shot/" + encodeURIComponent(s.slug) + "/" + p.split("/").map(encodeURIComponent).join("/");
-      return '<a href="' + u + '" target="_blank"><img loading="lazy" src="' + u + '" alt="screenshot"></a>';
-    }).join("");
-    el.querySelector(".detail").innerHTML = (s.status === "pending" || s.status === "skipped") && !s.log_tail ? "" :
-      "<details" + (open ? " open" : "") + "><summary class='muted'>Details</summary>" +
-      "<div class='muted'>Profile data available: " + esc((s.fields || []).join(", ")) + "<br>Rights requested: " + esc((s.rights || []).join(", ")) + "</div>" +
-      (shots ? "<div class='thumbs'>" + shots + "</div>" : "") + "<pre>" + esc(s.log_tail) + "</pre></details>";
+
+  function screenshotUrl(site, path) {
+    return "/runs/" + RUN_CONFIG.run + "/shot/" + encodeURIComponent(site.slug) + "/" +
+      path.split("/").map(encodeURIComponent).join("/");
   }
+
+  function detailsHtml(site, open) {
+    var thumbnails = (site.screenshots || []).map(function (path) {
+      var url = screenshotUrl(site, path);
+      return '<a href="' + url + '" target="_blank"><img loading="lazy" src="' + url + '" alt="screenshot"></a>';
+    }).join("");
+    return "<details" + (open ? " open" : "") + "><summary class='muted'>Details</summary>" +
+      "<div class='muted'>Profile data available: " + escapeHtml((site.fields || []).join(", ")) +
+      "<br>Rights requested: " + escapeHtml((site.rights || []).join(", ")) + "</div>" +
+      (thumbnails ? "<div class='thumbs'>" + thumbnails + "</div>" : "") +
+      "<pre>" + escapeHtml(site.log_tail) + "</pre></details>";
+  }
+
+  function paintRow(site) {
+    var row = rows[site.id];
+    if (!row) return;
+    siteStatus[site.id] = site.status;
+    siteState[site.id] = {status: site.status, selected: site.selected, duplicate: site.duplicate, name: site.name};
+    row.className = "site " + site.status + (site.status === "pending" && !site.selected ? " off" : "");
+    row.querySelector(".st").textContent =
+      ICON[site.status] + (site.warnings && site.status === "completed" ? "⚠" : "");
+    row.querySelector(".nt").textContent = site.note || "";
+    var details = row.querySelector("details");
+    var notStarted = (site.status === "pending" || site.status === "skipped") && !site.log_tail;
+    row.querySelector(".detail").innerHTML = notStarted ? "" : detailsHtml(site, details && details.open);
+  }
+
   // The first still-pending site is where the run will stop (🛑) or where it stopped (⏸️).
   function markNext(runStatus, pauseRequested) {
-    var first = true;
-    Object.keys(rows).sort(function (a, b) { return rows[a].compareDocumentPosition(rows[b]) & 4 ? -1 : 1; }).forEach(function (id) {
-      if ((status[id] || rows[id].className.split(" ")[1]) !== "pending" || (siteState[id] && !siteState[id].selected)) return;
+    var isFirst = true;
+    var inPageOrder = Object.keys(rows).sort(function (left, right) {
+      return rows[left].compareDocumentPosition(rows[right]) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+    inPageOrder.forEach(function (id) {
+      var status = siteStatus[id] || rows[id].className.split(" ")[1];
+      if (status !== "pending" || (siteState[id] && !siteState[id].selected)) return;
       var icon = ICON.pending;
-      if (first) icon = runStatus === "paused" ? "⏸️" : (runStatus === "running" && pauseRequested ? "🛑" : icon);
-      rows[id].querySelector(".st").textContent = icon; first = false;
+      if (isFirst) {
+        if (runStatus === "paused") icon = "⏸️";
+        else if (runStatus === "running" && pauseRequested) icon = "🛑";
+      }
+      rows[id].querySelector(".st").textContent = icon;
+      isFirst = false;
     });
   }
-  var BTN = {run: ["⏸️ Pause after current site", "pause", {}], pending: ["🛑 Pausing after current site… (click to undo)", "pause", {pause: false}],
-             paused: ["▶️ Resume", "resume", {}]};
-  var btn = document.getElementById("pause"), msg = document.getElementById("pausemsg"), btnState = null;
-  function paintButton(st, pauseRequested, note) {
-    btnState = st === "running" ? (pauseRequested ? "pending" : "run") : (st === "paused" ? "paused" : null);
-    btn.hidden = !btnState; if (!btnState) return;
-    btn.textContent = BTN[btnState][0]; btn.disabled = false; btn.className = btnState === "paused" ? "" : "secondary";
-    msg.textContent = btnState === "paused" ? (note || "Paused. Nothing is running; you can close this page and resume later.") :
-      (btnState === "pending" ? "Pause requested. The run stops once the current site finishes." : "");
+
+  // ---- Pause / resume / abandon ----------------------------------------------------------------------
+
+  var PAUSE_BUTTON = {
+    running: {label: "⏸️ Pause after current site", path: "/pause/", body: {}},
+    pausing: {label: "🛑 Pausing after current site… (click to undo)", path: "/pause/", body: {pause: false}},
+    paused: {label: "▶️ Resume", path: "/resume/", body: {}}
+  };
+  var pauseButtonState = null;
+
+  function paintPauseButton(status, pauseRequested, note) {
+    pauseButtonState = status === "running" ? (pauseRequested ? "pausing" : "running") :
+      (status === "paused" ? "paused" : null);
+    pauseButton.hidden = !pauseButtonState;
+    if (!pauseButtonState) return;
+    pauseButton.textContent = PAUSE_BUTTON[pauseButtonState].label;
+    pauseButton.disabled = false;
+    pauseButton.className = pauseButtonState === "paused" ? "" : "secondary";
+    if (pauseButtonState === "paused") {
+      pauseMessage.textContent = note || "Paused. Nothing is running; you can close this page and resume later.";
+    } else {
+      pauseMessage.textContent = pauseButtonState === "pausing" ?
+        "Pause requested. The run stops once the current site finishes." : "";
+    }
   }
-  // Live view: the app screenshots the scraper's headless browser (the CAPTCHA box, or the whole page) and replays
-  // clicks/keys. It follows the site that is running (debug option) or waiting on you (CAPTCHA).
-  var live = null;
-  function stopLive() { if (live) { clearTimeout(live.timer); live = null; } }
-  function startLive(siteId) {
-    stopLive();
-    var cv = document.getElementById("cv"), lmsg = document.getElementById("lmsg"), full = document.getElementById("fullv");
-    var ctx = cv.getContext("2d"), L = live = {mode: "watch", frame: null, hash: "", same: 0, delay: 120, busy: false, chain: Promise.resolve()};
-    var base = "/api/runs/" + BP.run + "/sites/" + siteId;
-    function refresh() {
-      if (live !== L || L.busy) return;
-      clearTimeout(L.timer); L.busy = true;
-      var q = (full.checked || L.mode !== "captcha" ? "&full=1" : "") + (L.hash ? "&h=" + L.hash : "");
-      fetch(base + "/view/" + (q ? "?" + q.slice(1) : ""), {credentials: "same-origin"})
-        .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
-        .then(function (x) {
-          if (live !== L) return;
-          if (!x.ok) {
-            var why = x.j.error || "unknown error";
-            lmsg.textContent = /not reachable|no open page|no live view/.test(why) ? "Waiting for the browser to start…" : "Can't see the browser right now: " + why;
-            L.delay = 500; return;
-          }
-          lmsg.textContent = liveMessage(L, x.j.found, full.checked);
-          L.frame = x.j; L.hash = x.j.hash;
-          if (x.j.same) { L.same++; L.delay = L.same < 8 ? 200 : 600; return; }  // quiet page: poll less
-          L.same = 0; L.delay = 15;
-          var img = new Image();
-          img.onload = function () { if (live !== L) return; cv.width = img.width; cv.height = img.height; ctx.drawImage(img, 0, 0); };
-          img.src = x.j.image;
-        }).catch(function () { lmsg.textContent = "Can't reach the app."; L.delay = 1000; })
-        .then(function () { L.busy = false; if (live === L) L.timer = setTimeout(refresh, L.delay); });
-    }
-    function send(ev) {
-      if (L.mode !== "captcha") return;  // watch only: the scraper is still working
-      if (!L.frame) return;
-      ev.vx = L.frame.vx; ev.vy = L.frame.vy;
-      L.chain = L.chain.then(function () {
-        return fetch(base + "/input/", {method: "POST", credentials: "same-origin",
-          headers: {"Content-Type": "application/json", "X-CSRFToken": csrf()}, body: JSON.stringify(ev)});
-      }).then(function (r) { if (!r.ok) return r.json().then(function (j) { lmsg.textContent = "That didn't register: " + (j.error || r.status); }); })
-        .catch(function () {}).then(function () { if (live === L) { L.same = 0; L.delay = 60; clearTimeout(L.timer); L.timer = setTimeout(refresh, 60); } });
-    }
-    function at(e) {
-      var r = cv.getBoundingClientRect(), k = L.frame.w / r.width;
-      return {x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k};
-    }
-    cv.addEventListener("click", function (e) { if (!L.frame) return; var p = at(e); p.type = "click"; send(p); cv.focus(); });
-    cv.addEventListener("wheel", function (e) {
-      if (!full.checked || !L.frame) return; e.preventDefault();
-      var p = at(e); p.type = "scroll"; p.dy = e.deltaY; send(p);
-    }, {passive: false});
-    cv.addEventListener("keydown", function (e) {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;  // leave Ctrl+V to the paste handler
-      var special = ["Backspace", "Tab", "Enter", "Escape", "Delete", "ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown", "Home", "End"];
-      if (e.key.length === 1 || special.indexOf(e.key) >= 0) { e.preventDefault(); send({type: "key", key: e.key}); }
-    });
-    cv.addEventListener("paste", function (e) { e.preventDefault(); send({type: "text", text: e.clipboardData.getData("text")}); });
-    full.checked = fullOn; panel.classList.toggle("wide", fullOn);
-    full.onchange = function () { setFull(full.checked); };
-    L.applyFull = function () { full.checked = fullOn; panel.classList.toggle("wide", fullOn); L.hash = ""; refresh(); };
-    refresh();
+
+  pauseButton.onclick = function () {
+    var action = PAUSE_BUTTON[pauseButtonState];
+    if (!action) return;
+    pauseButton.disabled = true;
+    pauseButton.textContent = "Working…";
+    pauseMessage.textContent = "";
+    postToRun(action.path, action.body)
+      .then(function (response) {
+        if (!response.ok) throw new Error("the server answered " + response.status);
+        poll();  // the label then reflects what the server actually did
+      })
+      .catch(function (error) {
+        pauseMessage.textContent = "That didn't work (" + error.message + "). If you just updated the app, restart it.";
+        pauseButton.disabled = false;
+        pauseButton.textContent = PAUSE_BUTTON[pauseButtonState].label;
+      });
+  };
+
+  abandonButton.onclick = function () {
+    if (!confirm("Abandon this run? Whatever is running is stopped, the remaining sites are skipped, " +
+                 "and you go back to the main screen.")) return;
+    abandonButton.disabled = true;
+    abandonButton.textContent = "Abandoning…";
+    pauseMessage.textContent = "";
+    postToRun("/abandon/")
+      .then(function (response) {
+        if (!response.ok) throw new Error("the server answered " + response.status);
+        location.href = "/";
+      })
+      .catch(function (error) {
+        pauseMessage.textContent =
+          "Couldn't abandon the run (" + error.message + "). If you just updated the app, restart it.";
+        abandonButton.disabled = false;
+        abandonButton.textContent = "🗑️ Abandon run";
+      });
+  };
+
+  // ---- Live view -------------------------------------------------------------------------------------
+  // The app screenshots the scraper's headless browser (the CAPTCHA box, or the whole page) and replays
+  // clicks/keys. It follows the site that is running (live view toggle) or waiting on you (CAPTCHA).
+
+  var liveView = null;  // the view being refreshed, if any
+
+  function stopLiveView() {
+    if (liveView) { clearTimeout(liveView.timer); liveView = null; }
   }
+
   // What the status line under the picture says. It follows the state, not the first frame: while a CAPTCHA is
   // being waited on the message is about finding it; while only watching it says nothing unless one is on the page.
-  function liveMessage(L, found, fullPage) {
-    if (L.mode === "captcha") return found || fullPage ? "" : "No CAPTCHA box was detected, so this is the whole page. Look for the CAPTCHA or verification step on it.";
+  function liveMessage(view, found, fullPage) {
+    if (view.mode === "captcha") {
+      return found || fullPage ? "" :
+        "No CAPTCHA box was detected, so this is the whole page. Look for the CAPTCHA or verification step on it.";
+    }
     return "Watch only: the scraper is still working. You'll be asked here when it needs you.";
   }
+
+  function startLiveView(siteId) {
+    stopLiveView();
+    var canvas = element("cv"), statusLine = element("lmsg"), wholePageBox = element("fullv");
+    var context = canvas.getContext("2d");
+    var view = liveView = {mode: "watch", frame: null, hash: "", unchangedCount: 0, delay: 120, busy: false,
+                           inputQueue: Promise.resolve()};
+    var siteUrl = "/sites/" + siteId;
+
+    function scheduleRefresh(delay) {
+      clearTimeout(view.timer);
+      view.timer = setTimeout(refresh, delay);
+    }
+
+    function showFrame(frame) {
+      statusLine.textContent = liveMessage(view, frame.found, wholePageBox.checked);
+      view.frame = frame;
+      view.hash = frame.hash;
+      if (frame.same) {  // quiet page: poll less
+        view.unchangedCount++;
+        view.delay = view.unchangedCount < 8 ? 200 : 600;
+        return;
+      }
+      view.unchangedCount = 0;
+      view.delay = 15;
+      var image = new Image();
+      image.onload = function () {
+        if (liveView !== view) return;
+        canvas.width = image.width;
+        canvas.height = image.height;
+        context.drawImage(image, 0, 0);
+      };
+      image.src = frame.image;
+    }
+
+    function showError(message) {
+      var starting = /not reachable|no open page|no live view/.test(message);
+      statusLine.textContent = starting ? "Waiting for the browser to start…" :
+        "Can't see the browser right now: " + message;
+      view.delay = 500;
+    }
+
+    function refresh() {
+      if (liveView !== view || view.busy) return;
+      clearTimeout(view.timer);
+      view.busy = true;
+      var parameters = [];
+      if (wholePageBox.checked || view.mode !== "captcha") parameters.push("full=1");
+      if (view.hash) parameters.push("h=" + view.hash);
+      var query = parameters.length ? "?" + parameters.join("&") : "";
+      fetch(runUrl + siteUrl + "/view/" + query, {credentials: "same-origin"})
+        .then(function (response) {
+          return response.json().then(function (data) { return {ok: response.ok, data: data}; });
+        })
+        .then(function (result) {
+          if (liveView !== view) return;
+          if (result.ok) showFrame(result.data);
+          else showError(result.data.error || "unknown error");
+        })
+        .catch(function () { statusLine.textContent = "Can't reach the app."; view.delay = 1000; })
+        .then(function () {
+          view.busy = false;
+          if (liveView === view) scheduleRefresh(view.delay);
+        });
+    }
+
+    // Inputs are sent one after another so that they arrive in order.
+    function sendInput(input) {
+      if (view.mode !== "captcha") return;  // watch only: the scraper is still working
+      if (!view.frame) return;
+      input.vx = view.frame.vx;
+      input.vy = view.frame.vy;
+      view.inputQueue = view.inputQueue
+        .then(function () { return postToRun(siteUrl + "/input/", input); })
+        .then(function (response) {
+          if (response.ok) return;
+          return response.json().then(function (data) {
+            statusLine.textContent = "That didn't register: " + (data.error || response.status);
+          });
+        })
+        .catch(function () {})
+        .then(function () {
+          if (liveView !== view) return;
+          view.unchangedCount = 0;
+          view.delay = 60;
+          scheduleRefresh(60);
+        });
+    }
+
+    // Mouse position in the picture's own pixels (the canvas is usually displayed scaled down).
+    function pointerPosition(event) {
+      var bounds = canvas.getBoundingClientRect(), scale = view.frame.w / bounds.width;
+      return {x: (event.clientX - bounds.left) * scale, y: (event.clientY - bounds.top) * scale};
+    }
+
+    canvas.addEventListener("click", function (event) {
+      if (!view.frame) return;
+      var input = pointerPosition(event);
+      input.type = "click";
+      sendInput(input);
+      canvas.focus();
+    });
+    canvas.addEventListener("wheel", function (event) {
+      if (!wholePageBox.checked || !view.frame) return;
+      event.preventDefault();
+      var input = pointerPosition(event);
+      input.type = "scroll";
+      input.dy = event.deltaY;
+      sendInput(input);
+    }, {passive: false});
+    canvas.addEventListener("keydown", function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;  // leave Ctrl+V to the paste handler
+      if (event.key.length === 1 || SPECIAL_KEYS.indexOf(event.key) >= 0) {
+        event.preventDefault();
+        sendInput({type: "key", key: event.key});
+      }
+    });
+    canvas.addEventListener("paste", function (event) {
+      event.preventDefault();
+      sendInput({type: "text", text: event.clipboardData.getData("text")});
+    });
+
+    function applyFullPage() {
+      wholePageBox.checked = fullPageOn;
+      panel.classList.toggle("wide", fullPageOn);
+    }
+    applyFullPage();
+    wholePageBox.onchange = function () { setFullPage(wholePageBox.checked); };
+    view.applyFullPage = function () { applyFullPage(); view.hash = ""; refresh(); };
+    refresh();
+  }
+
+  // ---- View toggles and skip -------------------------------------------------------------------------
+
   // The "live view" toggle: show the scraper's browser here for every site (it is the run's show_scraper flag, so it
   // takes effect from the next site that starts). A CAPTCHA always opens the panel, whatever the toggle says.
-  var viewBtn = document.getElementById("liveview"), viewOn = !!BP.show, lastWaiting = null, lastWatch = null;
-  function paintViewButton() {
-    viewBtn.textContent = viewOn ? "👁 Live view: on" : "👁 Live view: off";
-    viewBtn.setAttribute("aria-pressed", viewOn ? "true" : "false");
+  var liveViewOn = !!RUN_CONFIG.show, lastWaiting = null, lastWatch = null, liveViewSaving = false;
+  var fullPageOn = false;
+  try { fullPageOn = localStorage.getItem("brokerPoker.fullPage") === "1"; } catch (error) {}
+
+  function paintLiveViewButton() {
+    liveViewButton.textContent = liveViewOn ? "👁 Live view: on" : "👁 Live view: off";
+    liveViewButton.setAttribute("aria-pressed", liveViewOn ? "true" : "false");
   }
-  var viewBusy = false;
-  var fullBtn = document.getElementById("fullpage"), fullOn = false;
-  try { if (localStorage.getItem("bp.fullpage") === "1") fullOn = true; } catch (e) {}
-  function paintFullButton() {
-    fullBtn.textContent = fullOn ? "🗔 Full page: on" : "🗔 Full page: off";
-    fullBtn.setAttribute("aria-pressed", fullOn ? "true" : "false");
+
+  function paintFullPageButton() {
+    fullPageButton.textContent = fullPageOn ? "🗔 Full page: on" : "🗔 Full page: off";
+    fullPageButton.setAttribute("aria-pressed", fullPageOn ? "true" : "false");
   }
-  function setFull(v) {
-    fullOn = v; try { localStorage.setItem("bp.fullpage", v ? "1" : "0"); } catch (e) {}
-    paintFullButton(); if (live && live.applyFull) live.applyFull();
+
+  function setFullPage(on) {
+    fullPageOn = on;
+    try { localStorage.setItem("brokerPoker.fullPage", on ? "1" : "0"); } catch (error) {}
+    paintFullPageButton();
+    if (liveView && liveView.applyFullPage) liveView.applyFullPage();
   }
-  fullBtn.onclick = function () { setFull(!fullOn); };
+
+  fullPageButton.onclick = function () { setFullPage(!fullPageOn); };
+
+  liveViewButton.onclick = function () {
+    liveViewOn = RUN_CONFIG.show = !liveViewOn;
+    liveViewSaving = true;
+    paintLiveViewButton();
+    paintPanel(lastWaiting, lastWatch);
+    paintSkipButton();
+    postToRun("/live/", {on: liveViewOn}).then(function () { liveViewSaving = false; });
+  };
+
   // Debug: drop the scraper that is running now. Works whether or not the live view is showing.
-  var skipBtn = document.getElementById("skipcur");
-  function runningSite() {
-    return Object.keys(siteState).filter(function (id) { var s = siteState[id].status; return s === "in_progress" || s === "waiting_captcha"; })[0];
+  function runningSiteId() {
+    return Object.keys(siteState).filter(function (id) {
+      var status = siteState[id].status;
+      return status === "in_progress" || status === "waiting_captcha";
+    })[0];
   }
-  function paintSkip() { skipBtn.hidden = !BP.show || !runningSite(); document.getElementById("skipsep").hidden = skipBtn.hidden; }
-  skipBtn.onclick = function () {
-    var id = runningSite(); if (!id) return;
-    skipBtn.disabled = true;
-    fetch("/api/runs/" + BP.run + "/sites/" + id + "/skip/", {method: "POST", credentials: "same-origin",
-      headers: {"Content-Type": "application/json", "X-CSRFToken": csrf()}, body: "{}"}).then(function () { skipBtn.disabled = false; poll(); });
+
+  function paintSkipButton() {
+    skipButton.hidden = !RUN_CONFIG.show || !runningSiteId();
+    element("skipsep").hidden = skipButton.hidden;
+  }
+
+  skipButton.onclick = function () {
+    var id = runningSiteId();
+    if (!id) return;
+    skipButton.disabled = true;
+    postToRun("/sites/" + id + "/skip/").then(function () { skipButton.disabled = false; poll(); });
   };
-  viewBtn.onclick = function () {
-    viewOn = BP.show = !viewOn; viewBusy = true;
-    paintViewButton(); paintPanel(lastWaiting, lastWatch); paintSkip();
-    fetch("/api/runs/" + BP.run + "/live/", {method: "POST", credentials: "same-origin",
-      headers: {"Content-Type": "application/json", "X-CSRFToken": csrf()}, body: JSON.stringify({on: viewOn})}).then(function () { viewBusy = false; });
-  };
-  // waiting: the site asking for a human step (has .captcha); watch: a site running in the live view (debug option).
+
+  // ---- Panel -----------------------------------------------------------------------------------------
+
+  function closePanel() {
+    stopLiveView();
+    panel.className = "hidden";
+    panel.removeAttribute("style");
+  }
+
+  // The dark red "your turn" look, also set inline so that an old cached stylesheet cannot hide it.
+  function paintPanelColours(needsUser) {
+    panel.classList.toggle("needs", needsUser);
+    [["background", "#6b1414"], ["border-color", "#ff3b30"], ["color", "#fff"]].forEach(function (style) {
+      if (needsUser) panel.style.setProperty(style[0], style[1], "important");
+      else panel.style.removeProperty(style[0]);
+    });
+  }
+
+  function captchaInstructions(captcha, isLive) {
+    var prompt = captcha.prompt ? " (" + escapeHtml(captcha.prompt) + ")" : "";
+    if (isLive) {
+      return "<p><strong>Your turn.</strong> The site's CAPTCHA is shown below" + prompt + ". Click it and type " +
+        "into it. If the site also needs a click on its Submit button, select &ldquo;Show the whole page&rdquo; " +
+        "and scroll with your mouse wheel. Then click Continue.</p>";
+    }
+    return "<p><strong>Your turn.</strong> A browser window opened. Solve the CAPTCHA / complete the step there" +
+      prompt + ", then click Continue here.</p>";
+  }
+
+  function paintCaptchaActions(captcha, isLive) {
+    var codeInput = "";
+    if (captcha.kind === "text") {
+      codeInput = "<p>" + (isLive ? "If the site asks for a code, type it here" :
+        "Look at the browser window, type what the site asks for here") +
+        " (" + escapeHtml(captcha.prompt) + ")</p><input type='text' id='ans' autocomplete='off'>";
+    }
+    element("pactions").innerHTML = codeInput +
+      "<div class='actions'><button id='go'>Continue</button>" +
+      "<button id='giveup' class='danger'>Cannot complete</button></div><p class='err' id='perr'></p>";
+
+    function handled(response) {
+      if (!response.ok) {
+        return response.json().then(function (data) { element("perr").textContent = data.error || "Failed"; });
+      }
+      closePanel();
+      clearFlash();
+    }
+    element("go").onclick = function () {
+      var answer = captcha.kind === "text" ? element("ans").value : "";
+      postToRun("/captcha/" + captcha.id + "/answer/", {answer: answer}).then(handled);
+    };
+    element("giveup").onclick = function () {
+      postToRun("/captcha/" + captcha.id + "/giveup/").then(handled);
+    };
+  }
+
+  // waiting: the site asking for a human step (has .captcha); watch: a site running in the live view.
   // The panel is built once per site; a CAPTCHA appearing on the site being watched only switches its mode
   // (dark red, buttons) so the picture and the "whole page" choice carry on.
   function paintPanel(waiting, watch) {
-    lastWaiting = waiting; lastWatch = watch;
-    var w = waiting && waiting.captcha ? waiting : null;
-    if (!w) clearFlash();  // nothing is waiting on you any more: stop the tab alert
-    if (!w && !(watch && viewOn)) { stopLive(); panel.className = "hidden"; panel.removeAttribute("style"); panel.innerHTML = ""; panel.dataset.skel = ""; return; }
-    var site = w || watch, c = w && w.captcha, isLive = w ? w.live : true;
-    var skel = site.id + ":" + (isLive ? 1 : 0) + (!isLive && c ? ":" + c.id : "");
-    if (panel.dataset.skel !== skel || panel.classList.contains("hidden")) {
-      panel.dataset.skel = skel; panel.dataset.mode = ""; panel.className = "";
-      panel.innerHTML = "<h3 id='ptitle' style='margin-top:0'></h3><div id='pinfo'></div>" + (isLive ?
-        "<canvas id='cv' class='livecv' tabindex='0'></canvas><div class='muted' id='lmsg'>Loading…</div>" +
-        "<label class='muted'><input type='checkbox' id='fullv'> Show the whole page</label>" : "") + "<div id='pactions'></div>";
-      if (isLive) startLive(site.id);
+    lastWaiting = waiting;
+    lastWatch = watch;
+    var needy = waiting && waiting.captcha ? waiting : null;
+    if (!needy) clearFlash();  // nothing is waiting on you any more: stop the tab alert
+    if (!needy && !(watch && liveViewOn)) {
+      closePanel();
+      panel.innerHTML = "";
+      panel.dataset.skeleton = "";
+      return;
     }
-    var mode = c ? "c" + c.id + ":" + c.kind : "w";
+    var site = needy || watch, captcha = needy && needy.captcha, isLive = needy ? needy.live : true;
+    var skeleton = site.id + ":" + (isLive ? 1 : 0) + (!isLive && captcha ? ":" + captcha.id : "");
+    if (panel.dataset.skeleton !== skeleton || panel.classList.contains("hidden")) {
+      panel.dataset.skeleton = skeleton;
+      panel.dataset.mode = "";
+      panel.className = "";
+      var picture = isLive ?
+        "<canvas id='cv' class='livecv' tabindex='0'></canvas><div class='muted' id='lmsg'>Loading…</div>" +
+        "<label class='muted'><input type='checkbox' id='fullv'> Show the whole page</label>" : "";
+      panel.innerHTML =
+        "<h3 id='ptitle' style='margin-top:0'></h3><div id='pinfo'></div>" + picture + "<div id='pactions'></div>";
+      if (isLive) startLiveView(site.id);
+    }
+    var mode = captcha ? "captcha" + captcha.id + ":" + captcha.kind : "watch";
     if (panel.dataset.mode === mode) return;
     panel.dataset.mode = mode;
-    panel.classList.toggle("needs", !!c);  // dark red: it is your turn
-    [["background", "#6b1414"], ["border-color", "#ff3b30"], ["color", "#fff"]].forEach(function (kv) {
-      if (c) panel.style.setProperty(kv[0], kv[1], "important"); else panel.style.removeProperty(kv[0]);
-    });
-    if (live) { live.mode = c ? "captcha" : "watch"; live.hash = ""; var cvn = document.getElementById("cv"); if (cvn) cvn.style.cursor = c ? "pointer" : "default"; }
-    document.getElementById("ptitle").textContent = site.name + (c ? " needs you" : "");
-    document.getElementById("pinfo").innerHTML = c ? (isLive ?
-        "<p><strong>Your turn.</strong> The site's CAPTCHA is shown below" + (c.prompt ? " (" + esc(c.prompt) + ")" : "") + ". Click it and type into it. If the site also needs a click on its Submit button, tick &ldquo;Show the whole page&rdquo; and scroll with your mouse wheel. Then click Continue.</p>" :
-        "<p><strong>Your turn.</strong> A browser window opened. Solve the CAPTCHA / complete the step there" + (c.prompt ? " (" + esc(c.prompt) + ")" : "") + ", then click Continue here.</p>") :
-      "<p class='muted'>Watching the scraper live. Tick &ldquo;Show the whole page&rdquo; to see all of it.</p>";
-    var actions = document.getElementById("pactions");
-    if (!c) { actions.innerHTML = ""; return; }
-    actions.innerHTML = (c.kind === "text" ? "<p>" + (isLive ? "If the site asks for a code, type it here" : "Look at the browser window, type what the site asks for here") +
-        " (" + esc(c.prompt) + ")</p><input type='text' id='ans' autocomplete='off'>" : "") +
-      "<div class='actions'><button id='go'>Continue</button><button id='giveup' class='danger'>Cannot complete</button></div><p class='err' id='perr'></p>";
-    function answered(r) { if (!r.ok) return r.json().then(function (j) { document.getElementById("perr").textContent = j.error || "Failed"; }); stopLive(); panel.className = "hidden"; panel.removeAttribute("style"); clearFlash(); }
-    document.getElementById("go").onclick = function () {
-      var v = c.kind === "text" ? document.getElementById("ans").value : "";
-      fetch("/api/runs/" + BP.run + "/captcha/" + c.id + "/answer/", {method: "POST", credentials: "same-origin",
-        headers: {"Content-Type": "application/json", "X-CSRFToken": csrf()}, body: JSON.stringify({answer: v})}).then(answered);
-    };
-    document.getElementById("giveup").onclick = function () {
-      fetch("/api/runs/" + BP.run + "/captcha/" + c.id + "/giveup/", {method: "POST", credentials: "same-origin",
-        headers: {"Content-Type": "application/json", "X-CSRFToken": csrf()}, body: "{}"}).then(answered);
-    };
-    var nkey = site.id + ":" + c.id;
-    if (!notified[nkey]) { notified[nkey] = 1; notify(site.name + " needs you"); }
+    paintPanelColours(!!captcha);
+    if (liveView) {
+      liveView.mode = captcha ? "captcha" : "watch";
+      liveView.hash = "";
+      var canvas = element("cv");
+      if (canvas) canvas.style.cursor = captcha ? "pointer" : "default";
+    }
+    element("ptitle").textContent = site.name + (captcha ? " needs you" : "");
+    element("pinfo").innerHTML = captcha ? captchaInstructions(captcha, isLive) :
+      "<p class='muted'>Watching the scraper live. Select &ldquo;Show the whole page&rdquo; to see all of it.</p>";
+    if (!captcha) {
+      element("pactions").innerHTML = "";
+      return;
+    }
+    paintCaptchaActions(captcha, isLive);
+    var notificationKey = site.id + ":" + captcha.id;
+    if (!notified[notificationKey]) {
+      notified[notificationKey] = true;
+      notify(site.name + " needs you");
+    }
   }
+
+  // ---- Divider ---------------------------------------------------------------------------------------
   // Draggable divider between the site list and the panel. The list keeps its width-independent layout
   // (rows don't re-wrap, they are clipped behind the panel), so resizing never changes row heights.
+
   function bindDivider() {
-    var layout = document.querySelector(".layout"), div = document.getElementById("divider");
-    var w = 22 * 16, min = 240;
-    try { var saved = parseInt(localStorage.getItem("bp.panelw"), 10); if (saved) w = saved; } catch (e) {}
-    function apply() {
-      w = Math.max(min, Math.min(w, layout.clientWidth - 200));
-      layout.style.setProperty("--panelw", w + "px");
+    var layout = document.querySelector(".layout"), divider = element("divider");
+    var panelWidth = 22 * 16, minimumWidth = 240;
+    try {
+      var saved = parseInt(localStorage.getItem("brokerPoker.panelWidth"), 10);
+      if (saved) panelWidth = saved;
+    } catch (error) {}
+
+    function applyWidth() {
+      panelWidth = Math.max(minimumWidth, Math.min(panelWidth, layout.clientWidth - 200));
+      layout.style.setProperty("--panelw", panelWidth + "px");
     }
-    function save() { try { localStorage.setItem("bp.panelw", String(Math.round(w))); } catch (e) {} }
-    div.onpointerdown = function (e) {
-      e.preventDefault(); div.setPointerCapture(e.pointerId); div.classList.add("drag");
-      div.onpointermove = function (m) { w = layout.getBoundingClientRect().right - 16 - m.clientX - 8; apply(); };
-      div.onpointerup = function () { div.classList.remove("drag"); div.onpointermove = div.onpointerup = null; save(); };
+    function saveWidth() {
+      try { localStorage.setItem("brokerPoker.panelWidth", String(Math.round(panelWidth))); } catch (error) {}
+    }
+    divider.onpointerdown = function (event) {
+      event.preventDefault();
+      divider.setPointerCapture(event.pointerId);
+      divider.classList.add("drag");
+      divider.onpointermove = function (move) {
+        panelWidth = layout.getBoundingClientRect().right - 16 - move.clientX - 8;  // 16: padding, 8: divider
+        applyWidth();
+      };
+      divider.onpointerup = function () {
+        divider.classList.remove("drag");
+        divider.onpointermove = divider.onpointerup = null;
+        saveWidth();
+      };
     };
-    div.onkeydown = function (e) {
-      if (e.key === "ArrowLeft") w += 30; else if (e.key === "ArrowRight") w -= 30; else return;
-      e.preventDefault(); apply(); save();
+    divider.onkeydown = function (event) {
+      if (event.key === "ArrowLeft") panelWidth += 30;
+      else if (event.key === "ArrowRight") panelWidth -= 30;
+      else return;
+      event.preventDefault();
+      applyWidth();
+      saveWidth();
     };
-    window.addEventListener("resize", apply); apply();
+    window.addEventListener("resize", applyWidth);
+    applyWidth();
   }
-  function csrf() { var m = document.cookie.match(/csrftoken=([^;]+)/); return m ? m[1] : ""; }
+
+  // ---- Polling ---------------------------------------------------------------------------------------
+
+  function paintCounts(counts) {
+    var summary = ["total", "completed", "failed", "skipped"].map(function (name) {
+      return name + ": " + counts[name];
+    }).join(" · ");
+    summary += " · remaining: " + (counts.pending + counts.in_progress + counts.waiting_captcha);
+    if (counts.deselected) summary += " · left out: " + counts.deselected;
+    element("counts").textContent = summary;
+  }
+
+  function paintStatus(data) {
+    data.sites.forEach(function (site) {
+      paintRow(site);
+      if (site.updated_at > lastUpdate) lastUpdate = site.updated_at;
+    });
+    runState = data.run.status;
+    if (data.run.show_scraper !== liveViewOn && !liveViewSaving) {
+      liveViewOn = RUN_CONFIG.show = data.run.show_scraper;
+      paintLiveViewButton();
+    }
+    element("livehint").textContent =
+      liveViewOn && !data.watch && runningSiteId() ? "Live view starts with the next site." : "";
+    paintPanel(data.waiting, data.watch);
+    paintCounts(data.counts);
+    Object.keys(rows).forEach(paintCheckbox);
+    paintSkipButton();
+    var banner = element("banner");
+    banner.hidden = !RUN_CONFIG.dry;
+    banner.textContent = "Practice run — forms are filled but nothing is submitted. Most CAPTCHA steps are " +
+      "skipped in a practice run; they appear here in a real run.";
+    abandonButton.hidden = runState === "complete" || runState === "cancelled";
+    markNext(runState, data.run.pause_requested);
+    paintPauseButton(runState, data.run.pause_requested, data.run.pause_note);
+  }
 
   function poll() {
-    clearTimeout(timer);
-    fetch("/api/runs/" + BP.run + "/status/" + (since ? "?since=" + encodeURIComponent(since) : ""), {credentials: "same-origin"})
-      .then(function (r) { return r.json(); }).then(function (d) {
-        d.sites.forEach(function (s) { paintRow(s); if (s.updated_at > since) since = s.updated_at; });
-        runState = d.run.status;
-        if (d.run.show_scraper !== viewOn && !viewBusy) { viewOn = BP.show = d.run.show_scraper; paintViewButton(); }
-        document.getElementById("livehint").textContent = viewOn && !d.watch && runningSite() ? "Live view starts with the next site." : "";
-        paintPanel(d.waiting, d.watch);
-        var c = d.counts;
-        document.getElementById("counts").innerHTML = ["total", "completed", "failed", "skipped"].map(function (k) { return k + ": " + c[k]; }).join(" · ") +
-          " · remaining: " + (c.pending + c.in_progress + c.waiting_captcha) + (c.deselected ? " · left out: " + c.deselected : "");
-        Object.keys(rows).forEach(paintPick); paintSkip();
-        var b = document.getElementById("banner");
-        b.hidden = !BP.dry; b.textContent = "Practice run — forms are filled but nothing is submitted. Most CAPTCHA steps are skipped in a practice run; they appear here in a real run.";
-        var st = d.run.status;
-        abandon.hidden = st === "complete" || st === "cancelled";
-        markNext(st, d.run.pause_requested); paintButton(st, d.run.pause_requested, d.run.pause_note);
-        if (st === "paused") return;
-        if (d.run.status === "complete" || d.run.status === "cancelled") {
-          if (!done) { done = true; notify("Run finished"); if (location.search.indexOf("live=1") < 0) setTimeout(function () { location.href = "/runs/" + BP.run + "/done/"; }, 1500); }
+    clearTimeout(pollTimer);
+    var query = lastUpdate ? "?since=" + encodeURIComponent(lastUpdate) : "";
+    fetch(runUrl + "/status/" + query, {credentials: "same-origin"})
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        paintStatus(data);
+        if (runState === "paused") return;
+        if (runState === "complete" || runState === "cancelled") {
+          if (!finished) {
+            finished = true;
+            notify("Run finished");
+            if (location.search.indexOf("live=1") < 0) {
+              setTimeout(function () { location.href = "/runs/" + RUN_CONFIG.run + "/done/"; }, 1500);
+            }
+          }
           return;
         }
-        timer = setTimeout(poll, 1500);
-      }).catch(function () { timer = setTimeout(poll, 3000); });
+        pollTimer = setTimeout(poll, 1500);
+      })
+      .catch(function () { pollTimer = setTimeout(poll, 3000); });
   }
-  var abandon = document.getElementById("abandon");
-  abandon.onclick = function () {
-    if (!confirm("Abandon this run? Whatever is running is stopped, the remaining sites are skipped, and you go back to the main screen.")) return;
-    abandon.disabled = true; abandon.textContent = "Abandoning…"; msg.textContent = "";
-    fetch("/api/runs/" + BP.run + "/abandon/", {method: "POST", credentials: "same-origin",
-      headers: {"Content-Type": "application/json", "X-CSRFToken": csrf()}, body: "{}"})
-      .then(function (r) {
-        if (!r.ok) throw new Error("the server answered " + r.status);
-        location.href = "/";
-      }).catch(function (e) {
-        msg.textContent = "Couldn't abandon the run (" + e.message + "). If you just updated the app, restart it.";
-        abandon.disabled = false; abandon.textContent = "🗑️ Abandon run";
-      });
-  };
-  btn.onclick = function () {
-    var cfg = BTN[btnState]; if (!cfg) return;
-    btn.disabled = true; btn.textContent = "Working…"; msg.textContent = "";
-    fetch("/api/runs/" + BP.run + "/" + cfg[1] + "/", {method: "POST", credentials: "same-origin",
-      headers: {"Content-Type": "application/json", "X-CSRFToken": csrf()}, body: JSON.stringify(cfg[2])})
-      .then(function (r) {
-        if (!r.ok) throw new Error("the server answered " + r.status);
-        poll();  // the label then reflects what the server actually did
-      }).catch(function (e) {
-        msg.textContent = "That didn't work (" + e.message + "). If you just updated the app, restart it.";
-        btn.disabled = false; btn.textContent = BTN[btnState][0];
-      });
-  };
-  bindPicks();
-  paintViewButton(); paintFullButton(); bindDivider();
+
+  bindCheckboxes();
+  paintLiveViewButton();
+  paintFullPageButton();
+  bindDivider();
   poll();
 })();

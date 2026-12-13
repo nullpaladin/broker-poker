@@ -16,7 +16,7 @@ class RequireChromium:
     def __call__(self, request):
         if not request.path.startswith((settings.STATIC_URL, "/chromium/")) and not find_chromium():
             if request.path.startswith("/api/"):  # fetch() callers need an error, not an HTML redirect
-                return JsonResponse({"error": "Chrome/Chromium was not found."}, status=503)
+                return JsonResponse({"error": "Chromium was not found."}, status=503)
             return redirect("chromium")
         return self.get_response(request)
 
@@ -30,6 +30,7 @@ def asset_version(request):
     global _asset
     now = time.monotonic()
     if now - _asset[0] > 5 or not _asset[0]:
-        newest = max((p.stat().st_mtime for p in (settings.STATICFILES_DIRS[0]).glob("*") if p.is_file()), default=0)
+        files = (path for path in settings.STATICFILES_DIRS[0].glob("*") if path.is_file())
+        newest = max((path.stat().st_mtime for path in files), default=0)
         _asset = (now, int(newest))
     return {"asset_v": _asset[1]}

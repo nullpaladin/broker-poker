@@ -1,4 +1,5 @@
 """Filesystem locations. Data lives outside the repo so profiles are never committed."""
+
 import os
 import secrets
 from pathlib import Path
@@ -7,34 +8,40 @@ from platformdirs import user_data_dir
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BROKER_SITES = REPO_ROOT / "src" / "dsar" / "broker_sites"
-README = REPO_ROOT / "README.md"
+RESTRICTED_RIGHTS = REPO_ROOT / "src" / "dsar" / "restricted_rights.json"
+
+
+def broker_checklist() -> Path:
+    """The per-broker status checklist: SITES.md once it exists (PR #54 moves it there), else the README."""
+    sites = REPO_ROOT / "SITES.md"
+    return sites if sites.exists() else REPO_ROOT / "README.md"
 
 
 def data_dir() -> Path:
-    d = Path(os.environ.get("BROKER_POKER_DATA_DIR") or user_data_dir("broker-poker"))
-    d.mkdir(parents=True, exist_ok=True)
+    directory = Path(os.environ.get("BROKER_POKER_DATA_DIR") or user_data_dir("broker-poker"))
+    directory.mkdir(parents=True, exist_ok=True)
     try:
-        d.chmod(0o700)
+        directory.chmod(0o700)
     except OSError:
         pass
-    return d
+    return directory
 
 
 def runs_dir() -> Path:
-    d = data_dir() / "runs"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+    directory = data_dir() / "runs"
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory
 
 
 def _secret_file(name: str, make) -> bytes:
-    p = data_dir() / name
-    if not p.exists():
-        p.write_bytes(make())
+    path = data_dir() / name
+    if not path.exists():
+        path.write_bytes(make())
         try:
-            p.chmod(0o600)
+            path.chmod(0o600)
         except OSError:
             pass
-    return p.read_bytes()
+    return path.read_bytes()
 
 
 def django_secret_key() -> str:
@@ -43,6 +50,7 @@ def django_secret_key() -> str:
 
 def fernet_key() -> bytes:
     from cryptography.fernet import Fernet
+
     return _secret_file("profile.key", Fernet.generate_key)
 
 

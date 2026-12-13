@@ -1,55 +1,50 @@
-"""Email-broker helper: batches of recipients + the Minnesota template filled from the profile."""
+"""Email-broker helper: batches of recipients + the request for the user's state, filled from the profile."""
+
 from __future__ import annotations
 
 from urllib.parse import quote
 
 from app import paths
-from app.profiles.env_mapping import maids
+from app.profiles.env_mapping import advertising_ids
+from src.state_privacy_request_factory import email_request
 
 EMAIL_DIR = paths.REPO_ROOT / "src" / "dsar" / "emails"
 BATCH_SIZE = 50
 
 
 def recipients() -> list[str]:
-    seen, out = set(), []
+    seen, addresses = set(), []
     for line in (EMAIL_DIR / "verified_email_list.txt").read_text(encoding="utf-8").splitlines():
-        e = line.strip()
-        if e and "@" in e and e.lower() not in seen:
-            seen.add(e.lower())
-            out.append(e)
-    return out
+        address = line.strip()
+        if address and "@" in address and address.lower() not in seen:
+            seen.add(address.lower())
+            addresses.append(address)
+    return addresses
 
 
 def batches(size: int = BATCH_SIZE) -> list[list[str]]:
-    r = recipients()
-    return [r[i:i + size] for i in range(0, len(r), size)]
+    addresses = recipients()
+    return [addresses[start : start + size] for start in range(0, len(addresses), size)]
 
 
-def subject() -> str:
-    return "Minnesota Consumer Data Privacy Act Request"
+def subject(data: dict) -> str:
+    return email_request.subject(data.get("STATE", ""))
 
 
-def body(data: dict, delete: bool) -> str:
-    text = (EMAIL_DIR / "mcdpa_email_template.txt").read_text(encoding="utf-8")
-    addr = ", ".join(p for p in [data.get("ADDRESS"), data.get("ADDRESS_LINE_TWO"), data.get("CITY"),
-                                 f'{data.get("STATE", "")} {data.get("ZIP_CODE", "")}'.strip()] if p)
-    fills = {"Name:": f'{data.get("FIRST_NAME", "")} {data.get("LAST_NAME", "")}'.strip(),
-             "Email:": data.get("EMAIL", ""), "Phone Number:": data.get("PHONE_NUMBER", ""),
-             "Home Address:": addr, "Mobile Advertising ID:": ", ".join(maids(data))}
-    lines = []
-    for ln in text.splitlines():
-        for k, v in fills.items():
-            if ln.strip() == k:
-                ln = f"{k} {v}"
-        lines.append(ln)
-    out = "\n".join(lines)
-    if not delete:
-        out = out.replace(" (you must delete data LAST)", "")
-        out = out.replace("4. Delete my personal data from your systems\n  - Minnesota statute 325M.14(d)\n", "")
-    return out.rstrip() + "\n" + f'{data.get("FIRST_NAME", "")} {data.get("LAST_NAME", "")}'.strip() + "\n"
+def body(data: dict, rights: list) -> str:
+    state_and_zip = f'{data.get("STATE", "")} {data.get("ZIP_CODE", "")}'.strip()
+    address_parts = [data.get("ADDRESS"), data.get("ADDRESS_LINE_TWO"), data.get("CITY"), state_and_zip]
+    identifiers = {
+        "Name": f'{data.get("FIRST_NAME", "")} {data.get("LAST_NAME", "")}'.strip(),
+        "Email": data.get("EMAIL", ""),
+        "Phone Number": data.get("PHONE_NUMBER", ""),
+        "Home Address": ", ".join(part for part in address_parts if part),
+        "Mobile Advertising IDs": ", ".join(advertising_ids(data)),
+    }
+    return email_request.body(data.get("STATE", ""), rights, identifiers)
 
 
-def mailto(batch: list[str]) -> str:
+def mailto(batch: list[str], data: dict) -> str:
     # Recipients go in BCC so brokers can't see each other. Body is too long for a mailto: URL
     # in many clients, so it is copied separately.
-    return f"mailto:?bcc={quote(','.join(batch), safe='@,')}&subject={quote(subject())}"
+    return f"mailto:?bcc={quote(','.join(batch), safe='@,')}&subject={quote(subject(data))}"

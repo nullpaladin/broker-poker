@@ -1,0 +1,10 @@
+[tool.black]
+line-length = 120
+# state_privacy_data.py is kept identical to the copy in PR #54 so that the two branches merge cleanly
+extend-exclude = "/migrations/|state_privacy_data\\.py"
+force-exclude = "/migrations/|state_privacy_data\\.py"
+
+[tool.isort]
+profile = "black"
+line_length = 120
+extend_skip_glob = ["*/migrations/*", "*/state_privacy_data.py"]

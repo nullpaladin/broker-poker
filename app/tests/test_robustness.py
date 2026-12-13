@@ -1,4 +1,5 @@
 """Browser-start failures pause the run; one run at a time; export log status; the developer live-view demo."""
+
 import io
 import zipfile
 
@@ -16,10 +17,10 @@ def result(status="completed", note=""):
     return type("R", (), {"status": status, "note": note, "warnings": 0, "screenshots": [], "log_tail": ""})()
 
 
-def make_run(n):
+def make_run(order):
     run = ScraperRun.objects.create()
-    for i in range(n):
-        SiteRunStatus.objects.create(run=run, slug=f"s{i}", display_name=f"s{i}", order=i)
+    for info in range(order):
+        SiteRunStatus.objects.create(run=run, slug=f"s{info}", display_name=f"s{info}", order=info)
     return run
 
 
@@ -33,16 +34,17 @@ def test_repeated_browser_start_failures_pause_the_run_and_resume_retries(fake_s
     run = make_run(6)
     ran = []
 
-    def fail(path, *a, **k):
+    def fail(path, *a, **kwargs):
         ran.append(path)
         return result("failed", START_FAIL)
+
     monkeypatch.setattr(worker.runner, "run_scraper", fail)
     worker.process_run(run.id)
     run.refresh_from_db()
     assert ran == ["s0", "s1", "s2"] and run.status == "paused"
     assert "Chromium would not start 3 times" in run.pause_note and "Resume" in run.pause_note
     assert list(run.sites.values_list("status", flat=True)) == ["pending"] * 6  # failed ones go back to pending
-    monkeypatch.setattr(worker.runner, "run_scraper", lambda *a, **k: result())
+    monkeypatch.setattr(worker.runner, "run_scraper", lambda *a, **kwargs: result())
     assert worker.resume_run(run.id)
     worker._threads[run.id].join(20)
     run.refresh_from_db()
@@ -54,7 +56,11 @@ def test_repeated_browser_start_failures_pause_the_run_and_resume_retries(fake_s
 def test_scattered_browser_failures_do_not_pause(fake_sites, monkeypatch):
     run = make_run(6)
     outcomes = iter([START_FAIL, "", START_FAIL, "", START_FAIL, ""])
-    monkeypatch.setattr(worker.runner, "run_scraper", lambda *a, **k: (lambda n: result("failed", n) if n else result())(next(outcomes)))
+    monkeypatch.setattr(
+        worker.runner,
+        "run_scraper",
+        lambda *a, **kwargs: (lambda note: result("failed", note) if note else result())(next(outcomes)),
+    )
     worker.process_run(run.id)
     run.refresh_from_db()
     assert run.status == "complete" and run.pause_note == ""
@@ -66,14 +72,18 @@ def test_status_api_reports_pause_note(db, client):
 
 
 def test_starting_a_run_while_one_is_running_opens_that_run(db, client, monkeypatch):
-    p = Profile.current(); p.data = {"STATE": "Minnesota"}; p.complete = True; p.save()
+    profile = Profile.current()
+    profile.data = {"STATE": "Minnesota"}
+    profile.complete = True
+    profile.save()
     started = []
-    monkeypatch.setattr(worker, "start_run", lambda rid: started.append(rid))
+    monkeypatch.setattr(worker, "start_run", lambda run_id: started.append(run_id))
     active = ScraperRun.objects.create(status="running")
-    r = csrf_post(client, "/summary/", {"mode": "dry"})
-    assert r["Location"] == f"/runs/{active.id}/" and not started and ScraperRun.objects.count() == 1
-    active.status = "complete"; active.save()
-    r = csrf_post(client, "/summary/", {"mode": "dry"})
+    response = csrf_post(client, "/summary/", {"mode": "dry"})
+    assert response["Location"] == f"/runs/{active.id}/" and not started and ScraperRun.objects.count() == 1
+    active.status = "complete"
+    active.save()
+    response = csrf_post(client, "/summary/", {"mode": "dry"})
     assert len(started) == 1 and ScraperRun.objects.count() == 2
 
 
@@ -86,19 +96,19 @@ def test_export_page_says_whether_debug_logs_are_included(db, client, monkeypatc
     assert f"2 debug log files of run {run.id}" in client.get(f"/export/?run={run.id}").content.decode()
     # no run given in dev mode: the latest run's logs are used, in the page and in the zip
     assert f"of run {run.id}" in client.get("/export/").content.decode()
-    z = csrf_post(client, "/export/", {"plaintext": "on"}).content
-    assert "debug_logs/a.log" in zipfile.ZipFile(io.BytesIO(z)).namelist()
+    archive = csrf_post(client, "/export/", {"plaintext": "on"}).content
+    assert "debug_logs/a.log" in zipfile.ZipFile(io.BytesIO(archive)).namelist()
 
 
 def test_dev_live_demo_is_developer_only_and_creates_a_run(db, client, monkeypatch):
     started = []
-    monkeypatch.setattr(worker, "start_run", lambda rid: started.append(rid))
+    monkeypatch.setattr(worker, "start_run", lambda run_id: started.append(run_id))
     assert csrf_post(client, "/dev/live-demo/").status_code == 404
     assert client.get("/dev/captcha-demo/").status_code == 404
     monkeypatch.setenv("BROKER_POKER_DEV", "1")
-    r = csrf_post(client, "/dev/live-demo/")
+    response = csrf_post(client, "/dev/live-demo/")
     run = ScraperRun.objects.get()
-    assert r.status_code == 302 and started == [run.id]
+    assert response.status_code == 302 and started == [run.id]
     site = run.sites.get()
     assert site.slug == worker.DEMO_SLUG and site.needs_human
     assert worker._demo_info().path.exists()
@@ -110,6 +120,7 @@ def test_dev_live_demo_is_developer_only_and_creates_a_run(db, client, monkeypat
 def test_abandon_stops_a_live_run_and_closes_it(fake_sites, monkeypatch, client):
     import threading
     import time
+
     run = make_run(4)
     started = threading.Event()
 
@@ -120,11 +131,12 @@ def test_abandon_stops_a_live_run_and_closes_it(fake_sites, monkeypatch, client)
                 return result("failed", "cancelled")
             time.sleep(0.05)
         return result()
+
     monkeypatch.setattr(worker.runner, "run_scraper", slow)
     worker.start_run(run.id)
     assert started.wait(5)
-    r = csrf_post(client, f"/api/runs/{run.id}/abandon/", {})
-    assert r.status_code == 200
+    response = csrf_post(client, f"/api/runs/{run.id}/abandon/", {})
+    assert response.status_code == 200
     run.refresh_from_db()
     assert run.status == "cancelled" and run.finished_at
     assert not worker._threads[run.id].is_alive()
@@ -146,7 +158,7 @@ def test_abandon_a_paused_run_with_no_worker(db, client):
 
 def test_restart_leaves_an_interrupted_run_paused_not_running(db, monkeypatch):
     started = []
-    monkeypatch.setattr(worker, "start_run", lambda rid: started.append(rid))
+    monkeypatch.setattr(worker, "start_run", lambda run_id: started.append(run_id))
     run = make_run(2)
     ScraperRun.objects.filter(pk=run.id).update(status="running")
     SiteRunStatus.objects.filter(run=run, slug="s0").update(status="in_progress")
@@ -169,29 +181,36 @@ def test_welcome_links_to_an_unfinished_run(db, client):
 def test_cannot_complete_fails_the_site_and_the_run_moves_on(fake_sites, monkeypatch, client):
     import threading
     import time
+
     from app.runs.models import CaptchaSession
+
     run = make_run(2)
     calls = []
 
     def scraper(path, env, cwd, no_human, timeout, on_wait, should_cancel):
         calls.append(path)
         if path == "s0":  # hits a CAPTCHA; the user presses "Cannot complete" while it waits
+
             def press():
                 time.sleep(0.4)
-                cs = CaptchaSession.objects.get(site_run__slug="s0")
-                assert csrf_post(client, f"/api/runs/{run.id}/captcha/{cs.id}/giveup/", {}).status_code == 200
+                session = CaptchaSession.objects.get(site_run__slug="s0")
+                assert csrf_post(client, f"/api/runs/{run.id}/captcha/{session.id}/giveup/", {}).status_code == 200
+
             threading.Thread(target=press).start()
             assert on_wait("Solve it", "continue") is None
             return result("failed", "no answer received")
         return result()
+
     monkeypatch.setattr(worker.runner, "run_scraper", scraper)
     worker.process_run(run.id)
     run.refresh_from_db()
-    s0, s1 = run.sites.get(slug="s0"), run.sites.get(slug="s1")
+    first_site, second_site = run.sites.get(slug="s0"), run.sites.get(slug="s1")
     assert calls == ["s0", "s1"] and run.status == "complete"
-    assert s0.status == "failed" and s0.note.startswith("Cannot complete")
-    assert s1.status == "completed"
-    cs = CaptchaSession.objects.get()
-    assert cs.status == "gave_up"
-    assert csrf_post(client, f"/api/runs/{run.id}/captcha/{cs.id}/giveup/", {}).status_code == 409  # already handled
+    assert first_site.status == "failed" and first_site.note.startswith("Cannot complete")
+    assert second_site.status == "completed"
+    session = CaptchaSession.objects.get()
+    assert session.status == "gave_up"
+    assert (
+        csrf_post(client, f"/api/runs/{run.id}/captcha/{session.id}/giveup/", {}).status_code == 409
+    )  # already handled
     assert (debuglog.run_dir(run.id) / "s0.log").read_text().startswith("Cannot complete")

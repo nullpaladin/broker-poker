@@ -57,6 +57,15 @@ def browser(tmp_path):
             except OSError:
                 pass
             time.sleep(0.2)
+        for _ in range(100):  # the page URL shows up before the page has loaded: wait until it is laid out
+            try:
+                if _eval(
+                    port, "document.readyState === 'complete' && document.getElementById('captchaimg').offsetHeight > 0"
+                ):
+                    break
+            except (OSError, livecapture.LiveViewError):
+                pass
+            time.sleep(0.2)
         yield port
     finally:
         try:

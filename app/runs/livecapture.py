@@ -127,13 +127,19 @@ def _shadow_captcha_box(connection) -> dict | None:
     return box
 
 
+def _devtools_targets(port: int) -> list:
+    """The browser's open targets, from its DevTools HTTP endpoint (localhost only, the scheme is fixed)."""
+    url = f"http://127.0.0.1:{int(port)}/json"
+    with urllib.request.urlopen(url, timeout=3) as response:  # nosec B310
+        return json.load(response)
+
+
 class DevToolsConnection:
     """A Chrome DevTools Protocol websocket to the first page of the browser listening on ``port``."""
 
     def __init__(self, port: int):
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=3) as response:
-                targets = json.load(response)
+            targets = _devtools_targets(port)
         except OSError as error:
             raise LiveViewError(f"the scraper's browser is not reachable ({error})")
         pages = [target for target in targets if target.get("type") == "page" and target.get("webSocketDebuggerUrl")]
@@ -149,8 +155,7 @@ class DevToolsConnection:
         if time.monotonic() - self.checked < 2:
             return True
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=3) as response:
-                pages = [target for target in json.load(response) if target.get("type") == "page"]
+            pages = [target for target in _devtools_targets(port) if target.get("type") == "page"]
         except OSError:
             return False
         self.checked = time.monotonic()
@@ -252,7 +257,7 @@ def snapshot(port: int, full: bool = False, known: str = "") -> dict:
             optimizeForSpeed=True,
             clip=clip,
         )
-        digest = hashlib.md5(shot["data"].encode()).hexdigest()
+        digest = hashlib.md5(shot["data"].encode(), usedforsecurity=False).hexdigest()  # only spots an unchanged frame
         frame = {
             "hash": digest,
             "vx": area["x"],

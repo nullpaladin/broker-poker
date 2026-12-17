@@ -3,7 +3,7 @@
   "restricted": {
     "affinity_solutions": ["delete"],
     "revenuebase": ["delete"],
-    "spydailer": ["delete"],
+    "spydialer": ["delete"],
     "acxiom": ["opt_out"],
     "allpeople": ["opt_out"],
     "fourthwall": ["opt_out"],

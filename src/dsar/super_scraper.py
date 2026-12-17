@@ -66,7 +66,11 @@ class SuperScraper:
     COMPANY_NAME = os.getenv("COMPANY_NAME")
     PHONE_NUMBER = os.getenv("PHONE_NUMBER")
 
-    ADVERTISING_ID = os.getenv("ADVERTISING_ID")
+    # Comma-separated in the environment: a person can have several devices. ADVERTISING_ID is the first one,
+    # for the scrapers whose form has room for a single ID.
+    ADVERTISING_IDS = [advertising_id.strip() for advertising_id in (os.getenv("ADVERTISING_IDS") or "").split(",")
+                       if advertising_id.strip()]
+    ADVERTISING_ID = ADVERTISING_IDS[0] if ADVERTISING_IDS else None
     OOPS = ""
 
     # --- State-derived config (from src/state_privacy_request_factory/state_privacy_data.json) ---

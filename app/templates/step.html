@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load static %}{% block content %}
+<p class="steps">Step {{ n }} of {{ total }}</p><h1>{{ title }}</h1>
+{% if no_law_warning %}<div class="warn">{{ state }} has no active consumer-privacy law, so requests may not be honored and no state-specific rights apply. You can still continue.</div>{% endif %}
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}{% if field.name == "rights" %}<label>{{ field.label }}</label>{{ field.errors }}
+{% for choice in field %}<div class="row" style="margin-top:.6rem">{{ choice.tag }} <label for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div>{% endfor %}<span class="helptext">{{ field.help_text }}</span>
+{% elif field.field.widget.input_type == "checkbox" %}<div class="row" style="margin-top:1rem">{{ field }} <label for="{{ field.id_for_label }}">{{ field.label }}</label><span class="helptext">{{ field.help_text }}</span>{{ field.errors }}</div>
+{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}{{ field.errors }}{% endif %}{% endfor %}
+{% if advertising_ids is not None %}<label>Mobile advertising IDs (MAIDs)</label><span class="helptext">Optional. You can have more than one — use + to add another.</span>
+<div id="advertising-id-list">{% for advertising_id in advertising_ids %}<div class="advertising-id-row"><input type="text" name="ADVERTISING_IDS" maxlength="200" autocomplete="off" value="{{ advertising_id }}" aria-label="Mobile advertising ID"><button type="button" class="secondary" aria-label="Remove this ID">&minus;</button></div>{% endfor %}</div>
+<button type="button" id="advertising-id-add" class="secondary" style="margin-top:.5rem" aria-label="Add another ID">+</button><script src="{% static 'advertising-ids.js' %}"></script>{% endif %}
+<div class="actions">{% if prev %}<a class="btn secondary" href="{% url 'step' key=prev %}">Back</a>{% endif %}<button>{% if n == total %}Finish{% else %}Next{% endif %}</button></div></form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{
+  "_comment": "Brokers whose form offers only some of the privacy rights, read by hand from each scraper's header (scrapers do not declare it in code). Every broker not listed is assumed to offer all four. Right codes: access, opt_out, delete, list_of_third_parties.",
+  "restricted": {
+    "affinity_solutions": ["delete"],
+    "revenuebase": ["delete"],
+    "spydialer": ["delete"],
+    "acxiom": ["opt_out"],
+    "allpeople": ["opt_out"],
+    "fourthwall": ["opt_out"],
+    "kochava": ["opt_out"],
+    "lakeb2b": ["opt_out"],
+    "mchdata": ["opt_out"],
+    "nextroll": ["opt_out"],
+    "outlogic": ["opt_out"],
+    "quad": ["opt_out"],
+    "quinstreet": ["opt_out"],
+    "vrtcal": ["opt_out"],
+    "growinglibraries": ["opt_out", "delete"],
+    "leadloft": ["opt_out", "delete"],
+    "paramountdirectmarketing": ["opt_out", "delete"]
+  }
+}

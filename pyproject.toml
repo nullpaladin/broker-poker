@@ -1,10 +1,27 @@
 [tool.black]
 line-length = 120
+include = '\.pyi?$'
 # state_privacy_data.py is kept identical to the copy in PR #54 so that the two branches merge cleanly
-extend-exclude = "/migrations/|state_privacy_data\\.py"
-force-exclude = "/migrations/|state_privacy_data\\.py"
+exclude = '''
+/(
+    \.git
+  | \.github
+  | \.idea
+  | venv
+  | migrations
+)/|state_privacy_data\.py
+'''
+
+# flake8 reads this table through the Flake8-pyproject plugin (see requirements-dev.txt)
+[tool.flake8]
+max-line-length = 120
+count = true
+# E203: black puts spaces around ":" in slices
+extend-ignore = ["E203"]
+exclude = ["venv", "migrations", "__pycache__", "state_privacy_data.py"]
 
 [tool.isort]
-profile = "black"
+profile = "black"  # keeps isort and black from reformatting each other's output
 line_length = 120
-extend_skip_glob = ["*/migrations/*", "*/state_privacy_data.py"]
+src_paths = ["src", "app", "."]
+skip_glob = ["*/migrations/*", "*/state_privacy_data.py"]

@@ -1305,8 +1305,8 @@ built this way":
     `state_privacy_data.json` (both data files copied unchanged from PR #54, which replaces the two old state enums).
   - The restricted-rights table moved out of the app to `src/dsar/restricted_rights.json`. PR #54's
     `scraper_info.json` could replace it once merged.
-  - Profiles store `ADVERTISING_IDS` only; scrapers still receive the first as `ADVERTISING_ID`, which is what
-    `SuperScraper` reads.
+  - Profiles and the environment use `ADVERTISING_IDS` only. `SuperScraper.ADVERTISING_IDS` is the list and
+    `SuperScraper.ADVERTISING_ID` is derived from it (the first), so no scraper changed.
   - Chromium is preferred over Chrome when both are installed.
   - Each scraper's process tree is killed through `app/runs/process_tree.py` (process group, or a Windows Job Object).
   - A pause asked for during the last selected site still pauses while deselected sites remain.

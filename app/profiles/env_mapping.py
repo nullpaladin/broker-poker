@@ -162,7 +162,6 @@ def profile_to_env(
     env["RIGHTS_TO_EXERCISE"] = ",".join(env_name for key, env_name, *_ in RIGHTS if key in rights)
     ids = advertising_ids(data)
     env["ADVERTISING_IDS"] = ",".join(ids)
-    env["ADVERTISING_ID"] = ids[0] if ids else ""  # SuperScraper reads a single ID; give it the first
     if twocaptcha_key:
         env["2CAPTCHA_API_KEY"] = env["TWO_CAPTCHA_API_KEY"] = twocaptcha_key
     env["HEALTH_CHECK"] = "False"
@@ -187,7 +186,7 @@ def import_dotenv(path) -> dict:
             value = value[1 : value.index(value[0], 1)]
         else:
             value = value.split(" #")[0].strip()
-        if name in ("ADVERTISING_ID", "ADVERTISING_IDS"):  # .env uses the scrapers' name, comma-separated
+        if name == "ADVERTISING_IDS":  # comma-separated in .env
             profile["ADVERTISING_IDS"] = advertising_ids({"ADVERTISING_IDS": value.split(",")})
         elif name in PROFILE_FIELDS:
             profile[name] = value

@@ -1,4 +1,4 @@
-"""Rights-based skipping, ticking sites on/off, the not-submitted note and the always-show-scraper option."""
+"""Rights-based skipping, selecting and deselecting sites, the not-submitted note and the always-show-scraper option."""
 
 from pathlib import Path
 

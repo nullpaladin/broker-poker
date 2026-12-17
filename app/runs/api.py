@@ -99,9 +99,9 @@ class RunStatus(APIView):
 
 
 class CaptchaAnswer(APIView):
-    authentication_classes = [CsrfProtected]
-
     """The "Continue" button: hands the user's answer to the scraper that is paused at ``input()``."""
+
+    authentication_classes = [CsrfProtected]
 
     def post(self, request, run_id, captcha_id):
         # Filtering on the run as well stops an id from one run being used through another run's URL.

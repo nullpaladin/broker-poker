@@ -26,6 +26,19 @@ LOW_TEMP_SPACE_BYTES = 500 * 1024 * 1024  # each browser puts its temporary prof
 NOT_SUBMITTED = "Not submitted: practice run, nothing was sent."
 DEMO_SLUG = "live-view-demo"  # developer-only: a local page with a CAPTCHA-like step (see views.dev_live_demo)
 ALREADY_SENT_NOTE = "Already sent in an earlier run. Select it to send again."
+# The only columns the worker writes. Saving just these keeps a stale in-memory row from overwriting
+# `selected` / `skip_requested`, which the API changes while a site is running.
+WORKER_FIELDS = [
+    "status",
+    "note",
+    "warnings",
+    "rights_used",
+    "screenshots",
+    "log_tail",
+    "started_at",
+    "finished_at",
+    "updated_at",
+]
 _threads: dict[int, threading.Thread] = {}
 
 
@@ -160,14 +173,14 @@ def _process_run(run_id: int) -> None:
         info = _demo_info() if site.slug == DEMO_SLUG else registry.get(site.slug)
         if info is None:
             site.status, site.note = "skipped", "Scraper no longer exists."
-            site.save()
+            site.save(update_fields=WORKER_FIELDS)
             continue
         created = False
         if not run.dry_run:
             _, created = SubmittedRequest.objects.get_or_create(slug=site.slug, defaults={"run_id": run.id})
             if not created and not site.duplicate:  # (a selected duplicate is the user's explicit choice)
                 site.status, site.note = "skipped", "Already submitted once — blocked to avoid a duplicate request."
-                site.save()
+                site.save(update_fields=WORKER_FIELDS)
                 continue
         run.refresh_from_db(fields=["show_scraper", "debug_solve"])  # the live-view toggle can change between sites
         # Headed only where a human must act; BROKER_POKER_HEADLESS_ALL forces headless (servers/CI).
@@ -195,7 +208,7 @@ def _process_run(run_id: int) -> None:
                 "This site needs a visible browser window but no display was found (DISPLAY/WAYLAND_DISPLAY "
                 "unset). Start the app from a desktop terminal session."
             )
-            site.save()
+            site.save(update_fields=WORKER_FIELDS)
             continue
         # Debug runs can watch without being able to solve: a human step then ends the site instead of waiting.
         no_human = run.captcha_mode == "skip" or (run.show_scraper and not run.debug_solve)
@@ -204,7 +217,7 @@ def _process_run(run_id: int) -> None:
             env[config.ENV_DEBUG_PORT] = str(port)
             livecapture.register(site.pk, port)
         site.status, site.started_at, site.rights_used = "in_progress", timezone.now(), _rights(run)
-        site.save()
+        site.save(update_fields=WORKER_FIELDS)
         cwd = paths.runs_dir() / f"run_{run.id}" / site.slug
         try:
             result = runner.run_scraper(
@@ -220,7 +233,11 @@ def _process_run(run_id: int) -> None:
         finally:
             livecapture.unregister(site.pk)
         site.status, site.note, site.warnings = result.status, result.note, result.warnings
-        if created and result.status != "completed":  # nothing was sent: do not block a retry as "already submitted"
+        # Only release the "already submitted" record when we know nothing was sent: the browser never started, or
+        # a human step was skipped. After any other failure (crash, timeout, cancel) the form may already have
+        # gone out, so the record stays and a retry needs the user's explicit choice to send again.
+        nothing_sent = "FailedToStartBrowser" in result.note or "Needs a human" in result.note
+        if created and result.status != "completed" and nothing_sent:
             SubmittedRequest.objects.filter(slug=site.slug, run_id=run.id).delete()
         if no_human and run.captcha_mode != "skip" and site.status == "skipped" and "Needs a human" in site.note:
             site.note = "Needs a human step (CAPTCHA); solving is turned off for this debug run."
@@ -236,7 +253,7 @@ def _process_run(run_id: int) -> None:
                 "not solvable, so the site was left unfinished."
             )
         site.screenshots, site.log_tail, site.finished_at = result.screenshots, result.log_tail, timezone.now()
-        site.save()
+        site.save(update_fields=WORKER_FIELDS)
         start_failures = start_failures + [site] if "FailedToStartBrowser" in result.note else []
         if len(start_failures) >= BROWSER_FAILURE_LIMIT:
             _pause_for_browser_failures(run_id, start_failures)

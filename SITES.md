@@ -7,12 +7,42 @@ Per-broker status, URL and scraper notes. Moved out of `README.md` to keep it sh
 - [x] accurateappend.com
   - Opt Out URL but nothing else?: https://clients.accurateappend.com/public/optout/capture
   - Note: Blocked by Cloudflare Turnstile on the opt-out endpoint — cannot be automated.
+- [ ] advertising.amazon.com
+  - URL: https://www.amazon.com/hz/contact-us/request-data
+  - Note: The request page sits behind an Amazon account sign-in. Checked 2026-12-17.
 - [x] allareacodes.com
   - URL: https://www.allareacodes.com/remove_name.htm
   - Note: Removal requires entering your phone number and completing a live SMS or phone-call verification. Must be done manually by the user — cannot be automated.
 - [x] allpeople.com
   - URL: https://allpeople.com/removal
   - Note: Opt-out/removal only (no separate Access or Delete form). Scraper fills email and agreement checkbox; user must solve reCAPTCHA v2 (site key: 6LfrfkwUAAAAAOzaM6N-Jk-uT3p-KYjf9sO_zwZB), then manually find and click "Remove" on their specific record. Email confirmation link required to complete removal.
+- [ ] beeswax.com
+  - URL: http://optout.prod.bidr.io/optout
+  - Note: The opt-out link just sets a cookie in the current browser; it takes no identity details. Checked 2026-12-17.
+- [ ] dmdatabases.com
+  - URL: https://dmdatabases.com/about-us/info-request-form/
+  - Note: The only form is a sales enquiry (company, target market, list type), not a privacy request. Checked 2026-12-17.
+- [ ] draup.com
+  - URL: https://draup.com/do-not-sell-my-personal-information
+  - Note: A sign-in link is emailed to a work address before any request form is shown. Checked 2026-12-17.
+- [ ] drunkdrivers.org
+  - URL: https://drunkdrivers.org/remove-my-info/
+  - Note: Removal is by email only (your name plus the URL of your record). Checked 2026-12-17.
+- [ ] forewarn.com
+  - URL: https://www.forewarn.com/opt-out-policy/
+  - Note: The form only takes people who declare a legal right to non-disclosure or a serious risk of physical harm, and asks for the last 4 digits of a Social Security number. That declaration is yours to make, so it is not automated. Checked 2026-12-17. The protected-person option covers protected data only; the maintainer will handle it for protected persons if applicable.
+- [ ] jwx.com
+  - URL: https://connatix.com/optout
+  - Note: The opt-out page is a single cookie checkbox for this browser; nothing identifies you. Checked 2026-12-17.
+- [ ] kargo.com
+  - URL: https://www.kargo.com/privacy-portal#opt-out
+  - Note: No web form: opt-out and rights requests go by email to privacyinfo@kargo.com with your device identifiers. Checked 2026-12-17.
+- [ ] leadershipconnect.io
+  - URL: https://leadershipconnect.io/privacy-portal
+  - Note: The "privacy portal" page holds policies only; there is no request form. Checked 2026-12-17.
+- [ ] plexuss.com
+  - URL: https://plexuss.com/ccpa-opt-out
+  - Note: The page only offers an "Opt Out" button for the current browser; it takes no identity details. Checked 2026-12-17.
 - [ ] privatereports.com
   - URL: https://www.privatereports.com/api/helper/optOutLight/search
   - Note: Name/state search-first removal flow, same shape as telephonedirectories.us below — you must locate your own specific listing among possible matches (disambiguated by city/zip/phone) before a removal can be requested; there's no direct name+identity submission that removes a known record. Only useful after finding your record on the site manually.
@@ -22,6 +52,15 @@ Per-broker status, URL and scraper notes. Moved out of `README.md` to keep it sh
 - [ ] pubmatic.com
   - URL: https://pubmatic.com/legal/dsr-notice/
   - Note: Access/Delete/Correct requests require manually screenshotting your own browser cookies and/or mobile Advertising Identifier plus your IP address, then emailing or calling those in (pubmaticprivacy@pubmatic.com / dpo@pubmatic.com / 855-550-0007) — no webform exists at all. Opt-out is a bare cookie-preference banner with no name/email submission either. Nothing here is fillable by this repo's identity-field-based approach — cannot be automated. (Blind discovery confirms this: /privacy-rights-request/, /opt-out/, /dsar/ all 404; /legal/ lists policy documents only, with no request form or link to one.)
+- [ ] revcontent.com
+  - URL: https://www.revcontent.com/legal/optout/?utm_referrer=https%3A%2F%2Fwww.revcontent.com%2F
+  - Note: The page only sets a tracking opt-out for the current browser; it takes no identity details. Checked 2026-12-17.
+- [ ] spanglobalservices.com
+  - URL: https://www.spanglobalservices.com/do-not-sell-my-data
+  - Note: The page links "Request removal" to a sales contact form; there is no privacy request form. Checked 2026-12-17.
+- [ ] trustsuperset.com
+  - URL: https://www.trustsuperset.com/dsar-processor
+  - Note: The page is product marketing with a work-email sign-up box, not a privacy request form. Checked 2026-12-17.
 - [ ] venntel.com
   - Opt-Out & Delete URL: https://venntel.com/opt-out
   - Right to Know URL: https://venntel.com/right-to-know-request
@@ -119,6 +158,15 @@ Per-broker status, URL and scraper notes. Moved out of `README.md` to keep it sh
 - [ ] verisk.com
   - URL: https://www.verisk.com/privacy-policies/state-data-privacy-notice/
   - Note: No webform exists — the page's "Exercising your rights" section states requests must go through privacy@verisk.com or 1-855-224-3293 only. Confirmed current as of this check; not automatable under this repo's webform-only scope.
+- [ ] victorywaves.com
+  - URL: https://www.victorywaves.com/legal/privacy-choices
+  - Note: No request form on the privacy choices page (only an ad-measurement switch for this browser). Checked 2026-12-17.
+- [ ] vistaview.ai
+  - URL: https://vistaview.ai/v3/do-not-sell
+  - Note: The "request" form only drafts an email in your mail program; send the request by email instead. Checked 2026-12-17.
+- [ ] wednes.day
+  - URL: https://wednes.day/privacy/texas
+  - Note: No web form: the Texas privacy page asks for requests by email to privacy@wednes.day. Checked 2026-12-17.
 - [ ] whitepages.com
   - URL: https://whitepagesprivacy.zendesk.com/hc/en-us/requests/new
   - Note: Entire page is behind a Cloudflare "Performing security verification" interstitial that doesn't auto-resolve even after an extended wait — no form content ever loads, blocking the whole page rather than just final submit.
@@ -129,27 +177,57 @@ These have no identity-field submission to automate: the removal flow is a
 name/city/state search that returns *your own* listing, which you must locate
 and act on by hand (same pattern as privatereports.com / telephonedirectories.us above).
 
+- [ ] blockshopper.com
+  - URL: https://blockshopper.com/donotsell
+  - Note: Opt-out starts with a search for your home or name; you pick your own record by hand. Checked 2026-12-17.
+- [ ] californiacourtrecords.us
+  - URL: https://courtrecords.us/do-not-sell-share-my-personal-information/
+  - Note: The opt-out form (name, state, city) searches for records, which you then pick by hand. Checked 2026-12-17.
 - [ ] checksecrets.com
   - Removal search endpoint: https://www.checksecrets.com/api/helper/optOutLight/search
   - Note: Same `optOutLight` search-first pattern as privatereports.com — you must locate your own listing before a removal can be requested. Manual process, or an email with a signed affidavit.
+- [ ] coloradoresidentdirectory.com
+  - URL: https://www.coloradoresidentdirectory.com/opt-out
+  - Note: The form needs the URL of your own record (plus an arithmetic check and reCAPTCHA). Checked 2026-12-17.
+- [ ] criminalregistry.org
+  - URL: https://criminalregistry.org/remove.php?fn=&ln=
+  - Note: Removal starts with a name search; you pick your own record by hand. Checked 2026-12-17.
 - [ ] familytreenow.com
   - URL: https://www.familytreenow.com/privacy-rights
   - Note: Root data is from peoplefinders.com, just like truepeoplesearch.com. The privacy-rights page is entirely behind a Cloudflare "Performing security verification" managed challenge (Turnstile) — no page content is reachable in an automated session, so there's nothing to build a scraper against. Retry later per the transient-block pattern seen elsewhere in this repo.
 - [ ] fastpeoplesearch.com (Mississippi Tornado Alley LLC, who owns a number of other sites)
   - URL: https://www.fastpeoplesearch.com/removal
   - Note: The entire page is stuck behind a Cloudflare Turnstile "Verify you are human" checkbox gating a "Loading Search Results..." placeholder — no form or search field is reachable behind it (confirmed after a 15s wait, no change). Likely a name-search-based removal flow (find your own listing first, same pattern as allpeople.com elsewhere in this repo) rather than a generic request form, but there's nothing to interact with until the Turnstile passes.
+- [ ] findmugshots.com
+  - URL: https://www.findmugshots.com/optout
+  - Note: Opt-out starts with a name and state search; you pick your own record by hand. Checked 2026-12-17.
 - [ ] gladiknow.com
   - Right to Delete URL: https://gladiknow.com/opt-out
   - Note: "Remove my Personal Information" is a name / city / state SEARCH ("Search for your record" -> pick your listing -> request removal), not a direct submission — the same find-your-own-record pattern as the sites above. Likely a truthfinder.com wrapper (removal may only affect the record on this site).
 - [ ] inmatesearcher.com
   - Removal search endpoint: https://www.inmatessearcher.com/api/helper/optOutLight/search (note the endpoint host is "inmatessearcher.com", double-s)
   - Note: Inmate-records people-search. Same `optOutLight` search-first pattern — manual process, or an email with a signed affidavit. Also appears in the registry ignore list ("inmate information, right email") — see the duplicate note below.
+- [ ] kycdata.com
+  - URL: https://www.kycdata.com/consumer-privacy/
+  - Note: consumer.kycdata.com is a search for your own record (name and address); you act on the result by hand. Checked 2026-12-17.
+- [ ] nkreeger.com
+  - URL: https://www.nkreeger.com/
+  - Note: Only a name and city search is offered; you locate your own record first. Checked 2026-12-17.
+- [ ] ohioresidentdatabase.com
+  - URL: https://www.ohioresidentdatabase.com/opt-out
+  - Note: The form asks for the URL of your own record. Checked 2026-12-17.
+- [ ] open-public-records.com
+  - URL: https://www.open-public-records.com/records_removal.php
+  - Note: Removal starts with a name search ("Find my record"). Checked 2026-12-17.
 - [ ] peoplesearch123.com
   - Removal search endpoint: https://www.peoplesearch123.com/api/helper/optOutLight/search
   - Note: Same `optOutLight` search-first pattern as privatereports.com — manual process, or an email with a signed affidavit.
 - [ ] peoplesearchusa.org
   - Removal search endpoint: https://www.peoplesearchusa.org/api/helper/optOutLight/search
   - Note: Same `optOutLight` search-first pattern as secretinfo.org — must be done manually.
+- [ ] phonelookup.com
+  - URL: https://www.phonelookup.com/opt
+  - Note: Opt-out starts with a phone number search for your own record. Checked 2026-12-17.
 - [ ] publicsearcher.com
   - Removal search endpoint: https://www.publicsearcher.com/api/helper/optOutLight/search
   - Note: Same `optOutLight` search-first pattern as secretinfo.org — must be done manually.
@@ -173,57 +251,180 @@ outage / geo-gate, a stale or missing URL that needs re-locating, or a reachable
 form that just hasn't had a scraper built yet. Revisit these in a fresh, low-
 frequency session.
 
+- [ ] 4legalleads.com
+  - URL: https://4legalleads.com/removal/
+  - Note: A Cloudflare bot check or block page stands in front of the form; not worked around. Checked 2026-12-17.
 - [ ] adadapted.com
   - URL: https://adadapted.com/do-not-sell/
   - Note: No self-service DSAR form. /do-not-sell/ is an informational CCPA page — the only form on it is a newsletter "Subscribe" widget — ending with a "Finding Your Advertising ID" guide and a generic contact (hello@adadapted.com / phone). Requests need a MAID and there is no field for one. Not automatable as-is.
+- [ ] addressscoop.com
+  - URL: https://www.addressscoop.com/compliance/ccpa/data-request/
+  - Note: Request form is built up with "Add Name / Add Location / Add Phone" buttons (California only); needs a scraper of its own. Checked 2026-12-17.
+- [ ] adswizz.com
+  - URL: https://privacyportal.onetrust.com/webform/613d75ce-3c5b-4623-bcef-a0d3694b4214/5d4c0df7-4981-40cd-b9b0-00fa325d444f
+  - Note: OneTrust form that requires a mobile advertising ID and your IP address; there is no profile value for an IP address. Checked 2026-12-17.
+- [ ] arity.com
+  - URL: https://arity.com/yourprivacychoices/
+  - Note: The linked web form (arityoptout.consumerprivacyinfo.com) failed to load. Checked 2026-12-17.
+- [ ] atriks.com
+  - URL: https://atriks.com/california-rights-do-not-sell/
+  - Note: No request form fields appeared in an automated session; needs a look by hand. Checked 2026-12-17.
+- [ ] attomdata.com
+  - URL: https://ccpa.attomdata.com/
+  - Note: The request portal answered HTTP 429 (too many requests); try again later. Checked 2026-12-17.
 - [ ] axon.com
   - URL: https://www.axon.com/ — Privacy Center -> "Requests" (single-page flow, no direct URL)
   - Note: SPA privacy center — no form fields render in an automated session. Retry later.
+- [ ] batchleads.io
+  - URL: https://privacyportal.onetrust.com/webform/23dbbccc-a76c-4410-a68e-f247d70e566c/37b7cf37-7f45-4cac-9ee1-ef6d0ae4f9f2
+  - Note: OneTrust form with no request-type chooser and no details box, so a submission would not say what is asked. Checked 2026-12-17.
 - [ ] blueaction.io
   - Right to Opt-Out URL: https://blueaction.io/do-not-sell/
   - Note: Ketch "Privacy Center" DID render its request types ("Understand what data we collect" / "Delete your data" / "Opt out of the sale and sharing of your data") — a reachable multi-step Ketch SPA flow, but no scraper built yet.
+- [ ] boam.ai
+  - URL: https://boam.ai/your-privacy-choices
+  - Note: Zoho form that verifies the email address with a one-time code before it can be sent. Checked 2026-12-17.
 - [ ] brandwatch.com
   - URL: https://www.brandwatch.com/legal/data-subject-access-request/
   - Note: Scraper IS written (`src/dsar/broker_sites/brandwatch/`) and the form is fully mapped — #dsr-form has two react-selects: "Relationship to the company" (-> "Other") and "Type of request" (single-select: Access / Do not Sell/Share Data / Portability unconditionally, Erasure gated), plus email (#1) and a "Reason / Comment" textarea; reCAPTCHA gates submit. BUT #dsr-form is JS-injected and renders unreliably under automated/repeated access (it succeeded once cleanly this session, then stopped after heavy probing — same bot-detection pattern as ariza/TrustArc). Verify + flip to `[x]` from a fresh, low-frequency session.
+- [ ] buildertrend.com
+  - URL: https://buildertrend.com/do-not-sell-info/
+  - Note: Transcend privacy center: request types only appear after choosing a supported country and state. Checked 2026-12-17.
+- [ ] bulldogmediagroup.com
+  - URL: https://my.datasubject.com/AzykfeTlFAmOa2u7R/77548
+  - Note: DataSubject multi-step form; needs a scraper of its own. Checked 2026-12-17.
+- [ ] callersmart.com
+  - URL: https://www.callersmart.com/opt-out
+  - Note: A Cloudflare bot check or block page stands in front of the form; not worked around. Checked 2026-12-17.
+- [ ] captiv8.io
+  - URL: https://legal.captiv8.io/dsr
+  - Note: The consumer request link lands on another company's choice portal; needs a look by hand. Checked 2026-12-17.
+- [ ] cbinsights.com
+  - URL: https://preferences.cbinsights.com/
+  - Note: Transcend privacy center: no request types appeared after choosing United States and Minnesota. Checked 2026-12-17.
 - [ ] classmates.com
   - URL: https://help.classmates.com/hc/en-us/requests/new?ticket_form_id=32202108339469
   - Note: Zendesk ticket form, but the help subdomain sits behind a Cloudflare "Just a moment..." challenge — no content reachable in an automated session. Retry later.
+- [ ] clientconnect.ai
+  - URL: https://clientconnect.ai/notice-to-california-residents/
+  - Note: No request form fields appeared in an automated session; needs a look by hand. Checked 2026-12-17.
 - [ ] costar.com
   - URL: https://privacy.costar.com/DSAR-submission
   - Note: 2026-08-08: "This form is temporarily unavailable" -- submit complaint if this isn't working later on. Still true as of this pass: Akamai edge returns a hard "Access Denied" (no form rendered at all, not a CAPTCHA) — nothing to fill. Re-check later.
 - [ ] cotality.com
   - URL: https://www.cotality.com/legal/product-privacy-policy# (on-file link is only the privacy policy — the actual request form/link still needs locating)
   - Note: Formerly CoreLogic. Scraper not yet built.
+- [ ] courtrec.com
+  - URL: https://dashboard.courtrec.com/opt-out?_tk=eyJoIjowLCJoMiI6MCwidiI6IkMiLCJ2biI6ImZlYXR1cmUifQ
+  - Note: The opt-out host answered 403 "Request blocked"; not worked around. Checked 2026-12-17.
 - [ ] datadecisionsgroup.com
   - URL: https://datadecisionsgroup.com/preferences
   - Note: Ketch Preference Center widget. The page's own copy says the "Data Subject Rights" tab "may not be visible to visitors outside of the United States" — confirmed only a single "Welcome" tab renders in the DOM at all (no DSAR tab/form present anywhere), meaning Ketch's IP geolocation isn't classifying this environment's outbound connection as US-based. There's no form to build a scraper against until that tab actually renders, which isn't reliably reproducible from here.
+- [ ] datarate.ai
+  - URL: https://privacy.datarate.ai/request
+  - Note: Multi-step form (request type, then "Next"); needs a scraper of its own. Checked 2026-12-17.
+- [ ] datatowin.com
+  - URL: https://datatowin.com/privacy-requests
+  - Note: The request form is embedded from HubSpot and does not render on its own; needs a scraper that works inside the frame. Checked 2026-12-17.
+- [ ] demandbase.com
+  - URL: https://www.demandbase.com/privacy-center.html?ketch_preferences_tab=rightsTab
+  - Note: Ketch preference panel with multi-step rights requests; needs a scraper of its own. Checked 2026-12-17.
+- [ ] edvisors.com
+  - URL: https://www.edvisors.com/your-privacy-choices/
+  - Note: Privacy choices form is multi-step: only state and email show until the first step is submitted, so the rest could not be inspected. Checked 2026-12-17.
+- [ ] enigma.com
+  - URL: https://www.enigma.com/legal/do-not-sell
+  - Note: No request form fields appeared in an automated session; needs a look by hand. Checked 2026-12-17.
+- [ ] enlyft.com
+  - URL: https://enlyft.com/do-not-sell-my-info
+  - Note: A Cloudflare bot check or block page stands in front of the form; not worked around. Checked 2026-12-17.
+- [ ] experience.com
+  - URL: https://app.sixfifty.com/request-easy/6385-4387
+  - Note: SixFifty multi-step wizard (request type, then further pages); needs a scraper of its own. Checked 2026-12-17.
+- [ ] facteus.com
+  - URL: https://facteus.com/data-opt-out-form
+  - Note: Framed OneTrust form with no request-type chooser and no details box, so a submission would not say what is asked. Checked 2026-12-17.
 - [ ] faraday.io
   - URL: https://faraday.ai/privacy-options
   - Note: The page's own copy says "please submit a request by entering your email below," but no email field or any `<input>` element renders anywhere on the page (confirmed via a JS count of all inputs = 0, even after a 10s wait) — the actual request widget appears to be missing/broken/geo-gated for this session, so there's no reachable form to build a scraper against.
+- [ ] fetch.com
+  - URL: https://preferences.fetch.com/
+  - Note: Transcend privacy center: request types did not appear without choosing a supported country and state. Checked 2026-12-17.
+- [ ] forddirect.com
+  - URL: https://privacyportal.onetrust.com/webform/1d20b685-0942-4b4d-a0af-b799c97f5cf6/draft/52a4dd6d-fc92-4fef-b93a-7e39af05594e
+  - Note: The OneTrust link is a saved draft that shows no fields. Checked 2026-12-17.
 - [ ] grata.com
   - URL: https://my.datasubject.com/169un1UaACe3Z3TTX/49701
   - Note: DataSubject/Osano card portal (correctly geo-detects the persona's state as Minnesota). Every request card leads to a form with a required "Proof of Identity" file upload — Submit stays disabled until a document is attached — so it is not automatable for a synthetic persona. (Contrast swoop.com, the same platform without the upload.)
 - [ ] greatlakeslists.com
   - URL: https://greatlakeslists.com/do-not-sell-ca
   - Note: URL returns a hard 404 ("File or directory not found"). Homepage loads fine but has no obvious privacy/opt-out link. Needs a fresh URL lookup — not attempted further.
+- [ ] growthcode.io
+  - URL: https://www.growthcode.io/do-not-sell
+  - Note: The request form is embedded from HubSpot and does not render on its own; needs a scraper that works inside the frame. Checked 2026-12-17.
 - [ ] infutor.com
   - URL: https://privacy-central.securiti.ai/#/dsr-universal/d22d7639-4e9d-4a81-b37c-040fd51356e2
   - Note: Securiti.ai `dsr-universal` SPA — never rendered a form in an automated session (page-load timeout / no content after 10s+), likely region-gated like the Ketch portals elsewhere in this repo. Retry from a fresh session.
+- [ ] komodohealth.com
+  - URL: https://komodohealth-privacy.my.onetrust.com/webform/5c3cf8b1-3cf1-422d-84d5-618844b7316f/580adaab-6481-479f-9643-50464eea9863
+  - Note: OneTrust form with no request-type chooser and no details box, so a submission would not say what is asked. Checked 2026-12-17.
+- [ ] kroger.com
+  - URL: https://www.kroger.com/i/privacy-center
+  - Note: The site refused the automated visit (403 / Access Denied); not worked around. Checked 2026-12-17.
+- [ ] linkedin.com
+  - URL: https://www.linkedin.com/help/linkedin/ask/TSO-DPO
+  - Note: Data protection officer contact form (subject and country dropdowns, digital signature); needs a scraper of its own. Checked 2026-12-17.
+- [ ] locatefamily.com
+  - URL: https://locatefamily.com/removal2.html
+  - Note: A Cloudflare bot check or block page stands in front of the form; not worked around. Checked 2026-12-17.
 - [ ] madhive.com
   - URL: https://www.madhive.com/user-rights
   - Note: Not working for Minnesota users. Sent an email — check back when a response comes. The page is a Ketch/OneTrust preference-center SPA that renders no DSAR form fields in an automated session (the "Data Subject Rights" tab is IP-geo/region gated) — nothing to fill until Ketch classifies the connection as an eligible US state.
+- [ ] magnite.com
+  - URL: https://www.magnite.com/legal/user-choice-portal/
+  - Note: The user choice portal did not load in an automated session. Checked 2026-12-17.
 - [ ] marketops.com
   - URL: https://marketops.com/data-inquiries/
   - Note: The page's Gravity Forms shortcode (`[gravityform id="6" title="false" description="false"]`) is rendered as literal unprocessed text instead of an actual form — confirmed via DOM: 0 `<form>` elements, only 3 unrelated inputs (cookie-banner controls). Genuine site-side misconfiguration, not a bot block. Nothing to automate until it's fixed on their end; worth a retry later.
+- [ ] nationalcellulardirectory.com
+  - URL: https://www.nationalcellulardirectory.com/compliance/data-request/
+  - Note: Same "Add Name / Add Location" request form as addressscoop.com (California only); needs a scraper of its own. Checked 2026-12-17.
 - [ ] nationalopinioninstitute.com
   - URL: https://privacyportal.onetrust.com/webform/77dff651-9f08-40cd-99fe-a7c487b2504d/afcce4ab-fd72-4990-a972-58e24d9110a7
   - Note: "The requested content is no longer available" — form removed. Needs fresh URL lookup.
+- [ ] ncsolutions.com
+  - URL: https://privacyportal.onetrust.com/webform/95580356-b46a-4234-8f47-d824de4dbbc6/3aabe289-acb0-490c-98ff-401c081d5000
+  - Note: OneTrust form that never showed name or email fields after state and request type were chosen; needs a look by hand. Checked 2026-12-17.
+- [ ] neptuneops.com
+  - URL: https://form.jotform.com/261136642310042
+  - Note: Multi-step Jotform questionnaire (20 questions); needs a scraper of its own. Checked 2026-12-17.
+- [ ] newmexicodatainsights.com
+  - URL: https://dashboard.newmexicodatainsights.com/opt-out
+  - Note: The opt-out host answered 403 "Request blocked"; not worked around. Checked 2026-12-17.
+- [ ] openpeoplesearch.com
+  - URL: https://openpeoplesearch.com/Consumer
+  - Note: No request form fields appeared in an automated session; needs a look by hand. Checked 2026-12-17.
 - [ ] pch.com
   - URL: https://accounts.pch.com/privacy/rtc
   - Note: Redirects straight to www.pch.com (the public sweepstakes homepage) — the RTC page either requires an authenticated account session (`accounts.pch.com`) or the URL is stale. Needs a fresh URL lookup for a public/unauthenticated privacy-request form, if one exists.
+- [ ] peoplebyname.com
+  - URL: http://www.peoplebyname.com/remove.php
+  - Note: A Cloudflare bot check or block page stands in front of the form; not worked around. Checked 2026-12-17.
 - [ ] phonebooks.com
   - URL: https://www.phonebooks.com/privacy-rights
   - Note: Entire page is behind a Cloudflare "Performing security verification" interstitial — no content of any kind reachable in an automated session. Worth a retry later per the transient-block pattern seen elsewhere in this repo, but not attempted further this session.
+- [ ] predactiv.com
+  - URL: https://predactiv.com/do-not-sell-or-share-my-data/
+  - Note: No form fields appeared (only a cookie banner). Checked 2026-12-17.
+- [ ] propertyiq.com
+  - URL: https://www.propertyiq.com/opt-out/address-search
+  - Note: The opt-out host answered 403 "Request blocked"; not worked around. Checked 2026-12-17.
+- [ ] propertyrec.com
+  - URL: https://dashboard.propertyrec.com/opt-out?_tk=eyJoIjoxLCJoMiI6MCwidiI6IkEiLCJ2biI6ImZlYXR1cmUifQ
+  - Note: The opt-out host answered 403 "Request blocked"; not worked around. Checked 2026-12-17.
+- [ ] propertyrecord.com
+  - URL: https://dashboard.propertyrecord.com/opt-out?_tk=eyJoIjoxLCJoMiI6MSwidiI6IkMiLCJ2biI6ImZlYXR1cmUifQ
+  - Note: The opt-out host answered 403 "Request blocked"; not worked around. Checked 2026-12-17.
 - [ ] proximaplatform.com
   - CCPA URL: https://www.proximaplatform.com/ccpa (contact info is just "visit the website" / "call our number"; try alexyaybar@ohomail.com listed at the bottom)
   - Note: Also has a separate Smart TV privacy policy (https://www.proximaplatform.com/smart-tv-privacy-policy); the info@quantummedica.co.uk address from it is dead. Scraper not yet built.
@@ -234,9 +435,27 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://www.publicinfoservices.com/help-center/privacy-requests
   - Note: Server-rendered form covering doNotSell, delete, and copy (access). Fields: requestType select, customerId (unclear), firstName, obfuscated lastName field (name="f3bcaa1e009cd87d2" — anti-scraping), city, States select (full state names as values). reCAPTCHA (data-action="pis-opt-out-search" suggests v3). Needs 2captcha.
+- [ ] publicrecords.info
+  - URL: https://dashboard.publicrecords.info/opt-out?_tk=eyJoIjowLCJoMiI6MSwidiI6IkMiLCJ2biI6ImZlYXR1cmUifQ
+  - Note: The opt-out host answered 403 "Request blocked"; not worked around. Checked 2026-12-17.
+- [ ] publicrecords.us
+  - URL: https://dashboard.mypublicrecords.us/opt-out?_tk=eyJoIjowLCJoMiI6MCwidiI6IkIiLCJ2biI6ImZlYXR1cmUifQ
+  - Note: The opt-out host answered 403 "Request blocked"; not worked around. Checked 2026-12-17.
+- [ ] reqev.com
+  - URL: https://www.reqev.com/privacy-choices
+  - Note: No request form fields appeared in an automated session; needs a look by hand. Checked 2026-12-17.
+- [ ] retention.com
+  - URL: https://app.retention.com/optout
+  - Note: The site refused the automated visit (403 / Access Denied); not worked around. Checked 2026-12-17.
 - [ ] revealmobile.com
   - URL: https://revealmobile.com/privacy-form (embeds my.datasubject.com/Azq9ITU2sQjyFKhVX/37473)
   - Note: DataSubject/Osano card portal. Every request card's form requires a "Proof of Identity" file upload (marked required) plus MAID + device-OS — not automatable for a synthetic persona. Same blocker as grata.com; contrast swoop.com (same platform, no upload).
+- [ ] revealphoneowner.com
+  - URL: https://www.revealphoneowner.com/do-not-sell-my-personal-information
+  - Note: No form fields appeared in an automated session. Checked 2026-12-17.
+- [ ] rocketreach.co
+  - URL: https://rocketreach.co/remove-profile/
+  - Note: A Cloudflare bot check or block page stands in front of the form; not worked around. Checked 2026-12-17.
 - [ ] rpmleader.com
   - URL: https://rpmleader.com/unsubscribe
   - Note: curl returns 1 form element (email unsubscribe only). Not a full DSAR form — opt-out/unsubscribe only.
@@ -246,15 +465,57 @@ frequency session.
 - [ ] safegraph.com
   - URL: https://www.safegraph.com/ccpa-request-information
   - Note: Link currently broken; email sent (from an address previously used for a privacy request). Retry when the form is back. Scraper not yet built.
+- [ ] salesassistiq.ai
+  - URL: https://salesassistiq.ai/data-trust-center
+  - Note: No request form fields appeared in an automated session; needs a look by hand. Checked 2026-12-17.
 - [ ] searchpublicrecords.com
   - URL: https://www.searchpublicrecords.com/help-center/privacy-requests
   - Note: Cloudflare virtual queue, may not be possible
+- [ ] selectyourinsurance.com
+  - URL: https://selectyourinsurance.com/ccpa
+  - Note: The request form at /data-request has no submit control in an automated session; needs a look by hand. Checked 2026-12-17.
+- [ ] semcasting.com
+  - URL: https://www.semcasting.com/privacy_choice?hsLang=en
+  - Note: The request form is embedded from HubSpot and does not render on its own; needs a scraper that works inside the frame. Checked 2026-12-17.
+- [ ] senioroi.com
+  - URL: https://senioroi.com/privacy-request/
+  - Note: The request form is embedded from HubSpot and does not render on its own; needs a scraper that works inside the frame. Checked 2026-12-17.
+- [ ] sg360.com
+  - URL: https://submit-irm.trustarc.com/services/validation/7fd92316-e710-4faa-9a3f-12a2f33b0e13
+  - Note: TrustArc form built from unlabelled custom dropdowns; needs a scraper of its own. Checked 2026-12-17.
+- [ ] sharethrough.com
+  - URL: https://privacy-center.sharethrough.com/do-not-sell-my-personal-information/
+  - Note: Consent-manager "Do Not Sell My Data" button only; needs a look by hand. Checked 2026-12-17.
+- [ ] shop.app
+  - URL: https://privacy.shopify.com/en
+  - Note: Shopify privacy portal: opt-out applies to the current device or needs a sign-in; needs a look by hand. Checked 2026-12-17.
 - [ ] skipsmasher.com
   - **CAPTCHA solution requirement**
   - URL: https://www.skipsmasher.com/consumers/wizard.aspx
   - Note: ASP.NET WebForms (VIEWSTATE), server-rendered, multi-step wizard. Step 1 selects state (reCAPTCHA v2 checkbox). Steps 2+ enter name/phone/email/address incrementally, each with its own POST.
+- [ ] sovrn.com
+  - URL: https://privacy.sovrn.com/opt-out
+  - Note: The opt-out host answered 403 "Request blocked"; not worked around. Checked 2026-12-17.
+- [ ] sportsilab.com
+  - URL: https://www.sportsilab.com/privacy-choices
+  - Note: Framed form whose request-type list stays empty on load; needs a look by hand. Checked 2026-12-17.
+- [ ] stripe.com
+  - URL: https://stripe.com/legal/privacy-center#:~:text=How%20do%20I%20access%20my%20data%3F
+  - Note: Stripe privacy center: requests are made through account and support flows; needs a look by hand. Checked 2026-12-17.
 - [ ] teads.com
   - TODO: Privacy policy says email, look through emails
+- [ ] truthed.com
+  - URL: https://truthed.com/privacy-center
+  - Note: A Cloudflare bot check or block page stands in front of the form; not worked around. Checked 2026-12-17.
+- [ ] urbanscience.com
+  - URL: https://www.urbanscience.com/privacy-rights-request/
+  - Note: The request form is embedded from HubSpot and does not render on its own; needs a scraper that works inside the frame. Checked 2026-12-17.
+- [ ] verastance.com
+  - URL: https://privacyportal.onetrust.com/webform/f3224586-fa40-4b58-822e-e86fec4761ed/39d1f47c-b268-42dc-8009-25d1fd37d305
+  - Note: OneTrust form with no request-type chooser and no details box, so a submission would not say what is asked. Checked 2026-12-17.
+- [ ] veripages.com
+  - URL: https://veripages.com/inner/removal-service?s=footer
+  - Note: A Cloudflare bot check or block page stands in front of the form; not worked around. Checked 2026-12-17.
 - [ ] webbula.com
   - Right to Access URL: https://webbula.com/ca-eu-data-request/
   - Right to Opt-Out and Delete URL: https://webbula.com/opt-out-request/#OptOut
@@ -263,9 +524,18 @@ frequency session.
 - [ ] wodwo.co
   - Right to Opt-Out URL: https://wodwo.co/do-not-sell-my-information/
   - Note: Entire page still behind a Cloudflare "Performing security verification" challenge — no content reachable in an automated session. Retry later.
+- [ ] wunderkind.co
+  - URL: https://www.wunderkind.co/privacy/opt-out-of-data-processing/
+  - Note: No request form appeared (only cookie switches and a chat widget). Checked 2026-12-17.
+- [ ] you.com
+  - URL: https://you.com/privacy-requests
+  - Note: DataSubject multi-step form (choose a request, then details); needs a scraper of its own. Checked 2026-12-17.
 - [ ] youradv.com
   - URL: https://bigidprivacy.cloud/consumer/#/fHveyhjnOM/10004
   - Note: BigID Privacy Center portal (Advantage Solutions). Country/State dropdowns require CDP mouse click at computed bounding-rect position (element.type_text works for value but MUI aria-expanded stays null; need mouse click to select option). **Minnesota is not supported** — form shows "Requests from this region are not supported at this time." Must use a supported state (CA, CO, etc.) in SuperScraper.STATE to submit. Skip if user is MN-only.
+- [ ] zeeto.io
+  - URL: https://privacyportal.onetrust.com/webform/06e3ef68-7a5d-49e9-8d24-7d52841ec504/6ba3bd2d-d4eb-41d5-b97e-554ff093fe0d
+  - Note: The linked OneTrust form says the content is no longer available. Checked 2026-12-17.
 
 ## Automated sites
 
@@ -285,6 +555,21 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://privacy.5x5data.com/5x5/opt-out
   - Note: SayMine-style "data rights" SPA (identical template to intentsify.io). React-generated `field-_r_N_` ids — target by name: email, proxyEmail (authorized-agent email, blank), firstName, lastName, a "Select country" `<select>`, a "Select state" `<select>` that renders only after Country and whose options are 2-letter abbreviations (`state_full_name_to_abbreviated`), and a single-select "Select a reason" `<select>`. One submission per reason — "Request to know/access", "Do not sell or share", "Do not process ... for targeted advertising" unconditional; "Request to delete/erase" gated on RIGHT_TO_DELETE; correct/rectify skipped. Cloudflare Turnstile requires a manual solve.
+- [x] acquireup.com
+  - **CAPTCHA solution required**
+  - URL: https://d3b1yz3rpcl3c6.cloudfront.net/
+  - Note: Opt-out portal linked from acquireup.com/ccpa. Exercises Access, Opt-Out, Delete. Right chosen by checkboxes (one combined submission). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] acres.com
+  - URL: https://share.hsforms.com/1805ShC3MSxKnZjQ45UCTswd85s1
+  - Note: Account deletion request on a HubSpot form; the site emails a confirmation. Exercises Delete. One submission covers every right (no request-type chooser). For account holders: use the email address on the account. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] acronymix.com
+  - **CAPTCHA solution required**
+  - URL: https://acronymix.com/privacy-request
+  - Note: Privacy request form with one checkbox per right. Exercises Access, Opt-Out, Delete. Right chosen by checkboxes (one combined submission). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] activimpact.ai
+  - **CAPTCHA solution required**
+  - URL: https://rorpartners-privacy.my.onetrust.com/webform/d0cdf2ee-71d9-477a-be86-8a96dceab8ca/863182c1-7a6b-489f-87bd-ef0182b710f4
+  - Note: OneTrust form framed on activimpact.ai/dsar. Exercises Access, Opt-Out, Delete, third-party list. Right chosen by OneTrust request-type button (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] acxiom.com
   - **CAPTCHA solution required**
   - URL: https://www.acxiom.com/optout/ (real form embedded from https://isapps.acxiom.com/optout/optout.aspx)
@@ -295,6 +580,10 @@ frequency session.
   - Note: Merged with sojern.com — DSAR now lives at privacy.sojern.com. Server-rendered POST form. id_type radio (cookie/mobile/email/ip) set to "email". Exercises Export (Access) and Opt Out unconditionally; Delete gated on RIGHT_TO_DELETE. Cloudflare Turnstile checkbox does not auto-resolve — requires manual solve before submit will succeed server-side.
 - [x] addresssearch.com
   - URL: https://www.addresssearch.com/remove-info.php
+- [x] adprime.com
+  - **CAPTCHA solution required**
+  - URL: https://www.adprime.com/us-privacy-rights-request
+  - Note: U.S. privacy rights request page. Exercises Access, Opt-Out, Delete. Right chosen by dropdown (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] adstradata.com
   - **CAPTCHA solution required**
   - URL: https://privacyportal.onetrust.com/webform/3d2d5e0c-bd98-46b8-906c-ede68a6f6a80/f54a1b10-bb5d-4c99-9521-3e08dc527583
@@ -307,6 +596,16 @@ frequency session.
   - URL: https://www.affinityanswers.com/your-privacy-choices/
   - **CAPTCHA solution required**
   - Note: Gravity Forms POST; residency select uses full state name (all US states listed). Exercises Access, Correct, Opt-Out of Sale, Opt-Out of Targeted Advertising, and Delete (gated). reCAPTCHA v3 invisible auto-resolves. input_13 is a honeypot — left empty.
+- [x] agedsolarleads.com
+  - URL: https://agedsolarleads.com/do-not-sell-or-share-my-information/
+  - Note: Gravity Forms "do not sell or share" page. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] aggknowledge.ai
+  - **CAPTCHA solution required**
+  - URL: https://dsr.trustsuperset.com/?orgId=e0f23855-9ef2-46de-aff1-2c7938b8c8c9
+  - Note: TrustSuperset form framed on aggknowledge.ai/ca-opt-out. Exercises Access, Opt-Out, Delete. Right chosen by custom dropdown (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] agile-ed.com
+  - URL: https://personalinforequest.agile-ed.com/InfoRequest
+  - Note: Personal information request portal; an email address requests a copy of the data. Exercises Access. One submission covers every right (no request-type chooser). AgileED holds school records, so a school email address matches best. Opt-out and deletion go by email. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] allantgroup.com
   - URL: https://privacyportal-cdn.onetrust.com/dsarwebform/cbbe21b6-d675-445f-9c24-f625c01dafb3/b0160307-96f2-4e7b-9cd8-c70b09b0a76b.html
   - **CAPTCHA solution required**
@@ -328,6 +627,14 @@ frequency session.
 - [x] altisource.com
   - URL: https://www.altisource.com/contact-us/
   - Note: Single Gravity Forms contact form whose visible fields change based on a "Select One" reason dropdown; choosing "Privacy Data (Access/Delete)" reveals First/Last Name, Email, Phone, Company, a required "Area of Interest" checkbox group (a leftover from the generic contact-form template — none of its business-line options are relevant, first one ticked purely to satisfy validation), and a free-text Message where the specific ask (Access + Do Not Sell, plus Delete gated on RIGHT_TO_DELETE) is stated since there's no dedicated right-type selector. The Phone field has a JS input mask that corrupts simulated keystrokes (only the last few digits land) — set via the native input-value setter + input/change/blur event dispatch instead. No captcha.
+- [x] alwaysondata.com
+  - **CAPTCHA solution required**
+  - URL: https://www.trustsuperset.com/dsrs?orgId=d71eb2bc-1db2-4026-ad0b-43c75b12a7f9
+  - Note: TrustSuperset data subject request form. Exercises Access, Opt-Out, Delete. Right chosen by custom dropdown (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] amerilist.com
+  - **CAPTCHA solution required**
+  - URL: https://www.amerilist.com/data-privacy-rights-request/
+  - Note: Data privacy rights request form with a request-type dropdown. Exercises Access, Opt-Out, Delete, third-party list. Right chosen by dropdown (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] analytics-iq.com
   - **CAPTCHA solution required**
   - URL: https://privacyportal.onetrust.com/webform/f6a59500-f900-4652-b030-0cd51afe15a5/87ca07e4-e06c-4ad8-9aa6-ccbbaa8750c1
@@ -335,6 +642,10 @@ frequency session.
 - [x] anchorcomputer.com
   - URL: https://ecom2.anchorcomputer.com/privacyrequest
   - Note: Server-rendered ASP.NET POST form, no captcha. Single submission, rights selected via checkboxes: Access ("Request full report", labeled CA-residents-only but not enforced client-side) and Opt-Out ("Do not sell my data") unconditionally; Delete gated on RIGHT_TO_DELETE. Date of Birth is a native HTML5 date input requiring YYYY-MM-DD — converted from the .env DD/MM/YYYY format before setting via JS (a plain string set silently no-ops on native date inputs otherwise). SSN last-4 optional, filled only if LAST_FOUR_SSN is set.
+- [x] anomalysix.com
+  - **CAPTCHA solution required**
+  - URL: https://www.anomalysix.com/opt-out
+  - Note: Squarespace opt-out form; the device type is answered "Email Address". Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] applecart.co
   - URL: https://www.applecart.co/privacyrights2 (self-submission form; /privacyrights is the agent-on-behalf-of variant)
   - Note: HubSpot form embedded in an iframe (no frame-busting, unlike acxiom.com). Only residents of CA/CO/CT/UT/VA/OR/TX/MT/DE/IA/NE/NH/NJ/MD/MN/TN are accepted — scraper aborts if configured STATE isn't one of them. Selecting a State reveals a second, single-select Request Type dropdown (conditional field, absent from the DOM before that): exercises "Request a copy..." (Access) and "Opt out of the sale..." unconditionally; "Delete my personal information" gated on RIGHT_TO_DELETE — one submission per right. A required text field (labeled with the full perjury-declaration paragraph) takes your full legal name as a signature. Ends in an invisible reCAPTCHA v2 that may require a manual challenge in live mode.
@@ -357,6 +668,12 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://app.termly.io/dsar/62c9d984-30c8-4068-ad84-749ed5ecb452
   - Note: Same generic Termly DSAR template documented at 01advertising.com — Name/Email, identity_type defaulted "personal", law combobox defaulted CCPA, then a single-select `action` radio group revealed only after picking a law. Exercises request_to_know (Access) and request_to_opt_out unconditionally; request_to_delete gated on RIGHT_TO_DELETE. All three attestation checkboxes checked regardless of action. (An earlier version of this scraper, written while app.termly.io was mid-Cloudflare-block during dev testing, missed the action radios entirely and fell back to a vague free-text description — rewritten once the block cleared and the real structure could be confirmed.) app.termly.io sits behind a Cloudflare Turnstile that gates the whole form under repeated testing traffic — solve manually if encountered.
+- [x] attribits.com
+  - URL: https://www.attribits.com/do-not-sell
+  - Note: "Do not sell" page that removes the email address it is given. Exercises Opt-Out, Delete. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] atxteaparty.com
+  - URL: https://atxteaparty.com/privacy-request
+  - Note: Privacy request form with one radio button per request. Exercises Access, Opt-Out, Delete. Right chosen by radio button (one submission per right). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] audigent.com
   - **CAPTCHA solution required**
   - URL: https://app.sixfifty.com/request-easy/653b-4813/questions/5359740
@@ -368,6 +685,10 @@ frequency session.
   - URL: https://privacyportal.onetrust.com/webform/5cb57702-8ef7-437e-a62b-408fe78cd310/93391c3d-d6c8-45b1-a169-39a0b7f9fb74
   - DNS URL: https://privacyportal.onetrust.com/webform/5cb57702-8ef7-437e-a62b-408fe78cd310/e5f5cb47-9b36-4ba9-920b-fe50ef4dc0c5
   - Note: S&P Global OneTrust Angular portal. Two forms: (1) DNS form (no CAPTCHA) — Do Not Sell / Opt-Out of Targeted Advertising, auto-submitted; (2) Main form (reCAPTCHA v2 manual) — Access, Correct, Data Portability, Opt-Out of Profiling, and Delete (gated). Subject type "Customer". Division = "Not Sure". Country + State autocomplete (click + keyboard). State appears after Country; request types appear after Subject Type.
+- [x] autoweb.com
+  - **CAPTCHA solution required**
+  - URL: https://privacyportal.onetrust.com/webform/27aa5d67-8136-4a08-ae4b-9860992e2375/f84362ef-6901-4a8c-9a52-e7b06dbb4e6b
+  - Note: OneTrust data subject request form. Exercises Access, Opt-Out, Delete, third-party list. Right chosen by OneTrust request-type button (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] awl.com
   - **CAPTCHA solution required**
   - URL: https://privacyportal-eu.onetrust.com/webform/031dc37f-2093-4055-9d04-22f83329fe9f/a4fb8ed6-8389-4a17-a3be-ca808c6b300e
@@ -375,9 +696,23 @@ frequency session.
 - [x] babelstreet.com
   - URL: https://privacyportal.onetrust.com/webform/43f52ed9-df36-44dc-94b6-ce2f8458ca29/2ddc0d62-7d6a-4de2-b5c4-9f9f68116970
   - Note: OneTrust Angular portal. Exercises Access, Edit/Update, Object to Processing, Data Portability, Do Not Sell/Share, and Delete (gated) — all multi-selected in one submission. Subject type "Other". State and Country are independent autocompletes (both visible from load). Phone country code vt-input-8 (type "1"). Confirm Email required. formField78DSARElement = Today's Date (type MM/DD/YYYY). captchaCode image CAPTCHA — manual entry required in live mode.
+- [x] batchdata.io
+  - **CAPTCHA solution required**
+  - URL: https://batchdata.io/your-privacy-choices
+  - Note: "Your privacy choices" form with one radio button per request. Exercises Access, Opt-Out, Delete, third-party list. Right chosen by radio button (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified. The protected-person option covers protected data only; the maintainer will handle it for protected persons if applicable.
 - [x] bbdirect.com
   - URL: https://www.bbdirect.com/resources/privacy-compliance.html
   - Note: Cognito Forms opt-out compliance form. Right to Opt-Out only, they're a service provider so it's this or nothing — RIGHT_TO_DELETE doesn't apply. State is an Element-UI combobox (click, type, click matching li.el-select-dropdown__item). reCAPTCHA Enterprise is invisible (badge hidden) and auto-resolves — no manual solve needed.
+- [x] bdex.com
+  - **CAPTCHA solution required**
+  - URL: https://www.bdex.com/privacy-policy/data-sharing-opt-out/
+  - Note: Data sharing opt-out form; an email address and two checkboxes. Exercises Access, Opt-Out. Right chosen by checkboxes (one combined submission). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] beaconterritory.com
+  - URL: https://www.beaconterritory.com/privacy-request/
+  - Note: Combined opt-out and delete form. Exercises Delete. One submission covers every right (no request-type chooser). The one button both opts out and deletes, so it is only sent when deletion was asked for. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] becausal.com
+  - URL: https://www.becausal.com/data-subject-requests
+  - Note: Data subject request form with one checkbox per right. Exercises Access, Opt-Out, Delete. Right chosen by checkboxes (one combined submission). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] belardiwong.com
   - **CAPTCHA solution required**
   - Right to Access URL: https://privacyportal.onetrust.com/webform/3d2d5e0c-bd98-46b8-906c-ede68a6f6a80/db862165-db28-4966-885c-8ace2d0c1512
@@ -387,12 +722,19 @@ frequency session.
 - [x] bi2technologies.com
   - URL: https://bi2technologies.com/contact-us/
   - Note: Plain Contact Form 7 (WordPress) contact form, no dedicated DSAR portal — the specific ask (Access + Do Not Sell/Share, Delete gated on RIGHT_TO_DELETE) is stated in the free-text message since there's no right-type picker. Every field, once given a value that dispatches an 'input' or 'change' event (via type_text() or a native-setter dispatch), gets silently reset back to empty by page-level JS ~750ms later — reproduced even on a single untouched field with no other interaction. Fixed by setting the value via the native setter with no event dispatched at all; a plain HTML form reads .value directly at submit time, so no event is actually needed. reCAPTCHA is invisible — no manual solve observed.
+- [x] big-village.com
+  - **CAPTCHA solution required**
+  - URL: https://privacyportal.onetrust.com/webform/c932354f-213d-43fb-8919-af488348bf01/22b7780c-19e7-4fa6-913a-ecac20c097f0
+  - Note: OneTrust web form. Exercises Access, Opt-Out, Delete. Right chosen by OneTrust request-type button (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] billtrust.com
   - URL: https://privacyportal.onetrust.com/webform/82a6a736-b3a7-4e87-a2fd-04a39b7d2b19/2f5dc7b8-7698-4623-82d2-b2b969ef901e
   - Note: Loads fine now (earlier "redirects to privacy policy" note was stale). Standard OneTrust webform (privacyportal.onetrust.com/webform/, distinct from the Angular CDN forms elsewhere in this repo but reusing the same *DSARElement id convention). Country/State are vt-autocomplete comboboxes. "I am a(n)" and "Select request type(s)" are already-visible option boxes (role="option" divs, no dropdown to open) — click_using_js() on the matching aria-label. "I am a(n)" defaults to "Customer", which reveals a required "Products" picker defaulted to "Billtrust Collections". Despite the plural "type(s)" label, request type is single-select (confirmed via aria-selected) — one submission per right: Info Request (Access) and Do Not Sell My Information unconditionally; Data Deletion gated on RIGHT_TO_DELETE. Required free-text "Request Details" states the specific ask. reCAPTCHA v2 requires manual solve.
 - [x] blackbaud.com
   - URL: https://blackbaud-privacy.my.onetrust.com/webform/170c909c-5ed2-49f1-a59c-2a44be2f6f27/de22df57-d96c-480a-afb0-ac090b928192
   - Note: Custom OneTrust Angular portal. formField100DSARElement = "Are you an authorized agent?" Yes/No listbox — select "No". Country + State independent autocompletes. Consumer subject type. Request types: Access, Opt-out, Correction, Deletion (gated). No phone field. Confirm email required. Image CAPTCHA (manual). formFields 93/98/101/102 are display text only.
+- [x] bluefireleads.com
+  - URL: https://datarights.bluefireleads.com/
+  - Note: Data rights portal with a reason dropdown. Exercises Access, Opt-Out, Delete. Right chosen by dropdown (one submission per right). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] bridg.com
   - URL: https://datagrail.bridg.com/ (the on-file datagrail.cardlytics.com URL 404s — found via bridg.com's own /privacy-policy/ page)
   - Note: DataGrail Privacy Request Center. Country defaults to United States; State is a MUI Autocomplete typeahead. Each of 5 landing-page cards (Access/Deletion/Opt Out/Transfer/Correction) opens its own simple form: First/Last/Email, a "Data subject's relationship with Bridg" select defaulted to "Customer", optional comments, then Review Request -> Submit Request. Exercises Access and Opt Out unconditionally; Deletion gated on RIGHT_TO_DELETE. Text fields have React useId()-style colon ids — targeted by name attribute via xpath rather than id=. No captcha.
@@ -400,6 +742,12 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://dsr.trustsuperset.com/?orgId=2dc76d0a-78d2-4492-9fc1-39da892fc0d5 (the embed at https://www.brooksim.com/privacy-form doesn't reliably render in headless Chrome — go directly to the underlying form)
   - Note: Trust Superset DSR platform (also used by datadelivers.com, inboundinsight.com). Request Type is single-select (one submission per right): Rectification, Restrict Processing, Data Portability, Not be Subject to Automated Decision-Making, Opt-out of Sales, Limit Sensitive PI unconditionally; Erasure (Delete) gated on RIGHT_TO_DELETE. No dedicated Access option offered. Selecting Rectification reveals an additional required "Information to Rectify" textarea. Cloudflare Turnstile requires manual solve in live mode.
+- [x] businessregistry.com
+  - URL: https://businessregistry.com/opt-out/
+  - Note: Opt-out request form. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] cameo.com
+  - URL: https://docs.google.com/forms/u/0/d/e/1FAIpQLSfXFv7PWXMweYnKDXctaOXeaXt4PRFyaOKbSiN70YgLrGXBEw/viewform
+  - Note: Opt-out of sharing and sale, on a Google Form. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] carfax.com
   - URL: https://www.carfax.com/company/consumer-privacy/
   - **CAPTCHA solution required**
@@ -410,6 +758,9 @@ frequency session.
 - [x] catalist.us
   - URL: https://catalist.us/your-privacy-choices/
   - Note: Gravity Forms privacy request form. "In which state do you reside?" only names ~15 states explicitly plus "Any other state" (used here, since a typical STATE value like Minnesota isn't named) — this reveals a duplicated set of near-identical fields per residency choice, with only the matching one enabled. For "Any other state" the "I would like to" select offers only ONE option ("delete and opt out of the sale of my personal information", a bundled right) — no separate Access/Opt-Out-only choice exists for non-enumerated states, so this scraper only submits when RIGHT_TO_DELETE is set and otherwise reports there's nothing to submit (a real limitation of the form, not something to route around by misrepresenting the requester's state). Required declaration checkbox, First/Last/Address/City/State(abbreviated)/Zip/Birthdate(mm/dd/yyyy)/Email/Phone. Ends in a "Send Verification Code" (OTP) step gating the real Submit — fills everything else and stops there regardless of DRY_RUN, since sending the code is a real side effect.
+- [x] catchlight.ai
+  - URL: https://privacyportal.onetrust.com/webform/0eed0401-3fa0-4eac-af40-ebc20bde018d/af289f8b-8d6e-44c1-ae80-89224100613d
+  - Note: OneTrust form that accepts Texas residents only. Exercises Access, Opt-Out, Delete, third-party list. Right chosen by OneTrust request-type button (one submission per right). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] censia.com
   - URL: https://docs.google.com/forms/d/1VhF33VAQG4AmUqBWf7e3m8fw17h9ek64EtQXnuuBQcA/viewform?edit_requested=true
   - Note: Google Form ("Remove My Data"). Text fields lack a direct aria-label (Google Forms wires them via aria-labelledby to the question heading) — targeted by xpath scoped to each role="listitem" container instead. Rights are one multi-select checkbox group (checkboxes do carry aria-label directly): "Access my PI" and "Do not sell my PI" unconditionally; the third option is left labeled "Option 3" by Censia itself (a form-authoring mistake) but sits in the Access/Opt-Out/Delete triad position, so it's treated as Delete and gated on RIGHT_TO_DELETE. No CAPTCHA.
@@ -419,6 +770,9 @@ frequency session.
   - Note: Both pages gated by the same two react-select comboboxes (country, then — for United States — state), no typing needed. /data-points (Access) reveals First/Last/Email/Address/City/Zip/Phone but ALSO a required government-ID upload to verify identity before Choreograph will return data — no legitimate document to provide, so this scraper fills every other field and stops there for manual ID upload + submit. /manage-your-data/opt-out-delete reveals three buttons (do not sell/opt out/delete and opt out) each with the same simple field set and no ID requirement (device-level opt-outs, not an access request) — Do Not Sell and Opt Out exercised unconditionally, Delete gated on RIGHT_TO_DELETE. reCAPTCHA present on both pages, may need manual solve.
   - Right to Opt-Out URL: https://amer-cpp.choreograph.com/manage-your-data/do-not-sell
   - Note: All three pages gate behind a react-select "select your country of residence" combobox with no visible name/address fields even after country selection — no traditional form appeared during investigation (possibly identity-graph/MAID-based rather than name-based). Needs a fresh, more thorough investigation pass; not attempted further.
+- [x] ciprinting.com
+  - URL: https://ciprinting.com/privacy-request/
+  - Note: Privacy request form (Community Impact printing). Exercises Access, Opt-Out, Delete. Right chosen by dropdown (one submission per right). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] civicelement.com
   - URL: https://www.civicelement.com/privacy-policy-request
   - Note: Webflow form, no captcha. Exercises Right to Access, Opt-Out of Sales/Sharing, Opt-Out of Sensitive Data Processing, and Right to Delete (gated). Phone number required. Submits once per request type (select only allows one at a time). First/last name and phone/email fields share HTML name attributes — targeted by CSS class.
@@ -446,6 +800,16 @@ frequency session.
 - [x] clientcommand.com
   - URL: https://privacyportal-cdn.onetrust.com/dsarwebform/555c3377-7eb2-4e7a-bf30-c408de4ab483/70df6685-8289-4d72-a9d7-9a736b3b837f.html
   - Note: OneTrust CDN Angular form (Summit Resources, LLC d/b/a Client Command). Subject "Marketing Recipient". Request type buttons (Know/Access, Opt-Out, Deletion) only appear after all personal info fields (including state autocomplete) are filled. One submission per right. State is an autocomplete combobox (ArrowDown+Enter). Phone country code vt-input-9 (type "1" for US +1). captchaCode image CAPTCHA requires manual entry in live mode.
+- [x] commonroom.io
+  - URL: https://app.commonroom.io/remove-my-info
+  - Note: "Remove my info" page. Exercises Delete. One submission covers every right (no request-type chooser). Removal of the profile is treated as deletion. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] communityimpact.com
+  - URL: https://communityimpact.com/dsr
+  - Note: Data subject request form. Exercises Access, Opt-Out, Delete. Right chosen by dropdown (one submission per right). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] complementics.com
+  - **CAPTCHA solution required**
+  - URL: https://complementics.com/opt-out
+  - Note: Opt-out keyed on a mobile advertising ID. Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] completemailinglists.com
   - URL: https://www.completemailinglists.com/consumer-privacy-request
   - Note: HubSpot form. All rights AND the requestor-type share one combined multi-select checkbox group: Access, Opt Out of Sale/Sharing, Limit Sensitive PI Use, Correct, and "INDIVIDUAL requestor" unconditionally; Delete gated on RIGHT_TO_DELETE. Single submission. Zip field name is literally "0-2/zip" (a HubSpot quirk). Optional file upload for requestor authorization — left unfilled. reCAPTCHA is HubSpot's own hidden integration, no manual solve needed.
@@ -453,10 +817,18 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://firstam.service-now.com/x_farf2_dp_request_ci_opt_out.do?sysparm_id=fd58b253875b219095280ed7dabb359a
   - Note: First American's shared ServiceNow "Consumer Privacy Request Form". All field ids contain a colon, breaking `tab.find(id=...)` — targeted by xpath. Selecting a state (MN, "Type of service used" defaults to "Connected Investors") triggers a several-second server round-trip that populates two otherwise-empty dependent selects ("Request Submitted by" = Self (Consumer), "Select the request type"). Single-select request type (one submission per right): "Access Personal Data" unconditionally; "Delete Personal Information" gated on RIGHT_TO_DELETE (no Do Not Sell/Opt-Out option exists). Phone Number intermittently renders `type="hidden"` depending on async re-render timing — may need to be filled in manually if still empty when reviewing. The acknowledgement checkbox renders at 1x1px and needs a JS set+dispatch rather than `.click()`. Access requests additionally note that identity is verified via a separate "Consumer Declaration Form" (linked from the page) requiring a signed declaration under penalty of perjury — not automated here. reCAPTCHA v2 requires manual solve.
+- [x] consumercanvas.net
+  - **CAPTCHA solution required**
+  - URL: https://privacyportal-eu.onetrust.com/webform/07a2e8c2-346a-4f58-865f-0d56c9baaff5/e6013ecc-3719-4f58-adb1-5121ea4797f8
+  - Note: OneTrust privacy rights portal; one request type per submission. Exercises Access, Opt-Out, Delete. Right chosen by OneTrust request-type button (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] convergemarketing.com
   - **CAPTCHA solution required**
   - URL: https://my.datasubject.com/FMy59nP1cQ/53694
   - Note: Osano DataSubject portal. After a card is clicked the fields are given-name / family-name / email / phone-number. `name="representative-type"` is the "on behalf of someone else" CHECKBOX — left UNCHECKED so this stays a self-submission (ticking it forces a required Representative section incl. a proof-of-authorization upload). One card/right per pass: Summarize (Access), Do Not Sell or Share, Don't use for advertising, Opt Out of Profiling, Transfer (portability), "Third parties your data was sold or shared with" unconditional; Delete gated on RIGHT_TO_DELETE. "Correct" and "Other" skipped. Cloudflare Turnstile requires a manual solve.
+- [x] coxautoinc.com
+  - **CAPTCHA solution required**
+  - URL: https://privacyportal.onetrust.com/webform/f8f92a39-69a1-4fd9-b11e-c1a105cfb5ae/090f97f4-8f8d-4ec8-896a-5f56d4832244?px=&oneTrustWebform=CAI&abc=
+  - Note: OneTrust form framed on coxautoinc.com/consumerprivacyrights. Exercises Access, Opt-Out, Delete. Right chosen by OneTrust request-type button (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] crunchbase.com
   - URL: https://preferences.crunchbase.com/
   - Note: Same DataGrail Privacy Request Center template as bridg.com/clearbit.com elsewhere in this repo (identical field names/ids). Exercises Access and Opt Out unconditionally; Deletion gated on RIGHT_TO_DELETE. No captcha.
@@ -472,6 +844,10 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://cybba-requests.my.onetrust.com/webform/a4a1351e-d293-4305-bde4-b9cf8f5c0989/f89c576a-b5c6-498e-bad5-698f084ffd30
   - Note: OneTrust Angular webform. "I am a (an)" is a `role=listbox` (Customer / Contractor / Employee) — "Customer" clicked. "Select request type(s)" is a `role=listbox`: "Info Request", "Data Deletion", "Do Not Sell My Information" — driven one submission per right (Info Request + Do Not Sell unconditional, Data Deletion gated on RIGHT_TO_DELETE). Country geo-prefills to "United States"; State is an autocomplete combobox. requestDetails free text is required. Selecting "Info Request" reveals an optional (no asterisk) "Which would you like to receive?" combobox — left at default; optional "Loyalty ID" and a supporting-document upload left empty. Submission is gated by a distorted-text image CAPTCHA (`captchaCode`), **not** reCAPTCHA — filled completely, code left for manual entry.
+- [x] data-axle.com
+  - **CAPTCHA solution required**
+  - URL: https://www.data-axle.com/privacy-rights-request/
+  - Note: Gravity Forms privacy rights request used by Data Axle and Exact Data. Exercises Access, Opt-Out, Delete. Right chosen by dropdown (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] databaseusa.com
   - URL: https://privacycompliance.biz/databaseusa-mcdpa/
   - Note: Contact Form 7 "MCDPA Request Page" (Minnesota Consumer Data Privacy Act) — a single generic Email/Full Name/State submission covers all 7 MCDPA rights at once (no discrete right-type picker). The CF7 form key is literally "email-authentication" — submitting emails a verification link, so this scraper fills the fields and stops there regardless of DRY_RUN; clicking Send and following the emailed link must be done manually.
@@ -496,6 +872,13 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://www.datonics.com/privacy/privacy-choices
   - Note: Squarespace-built form. Email, "Resident of" (state select), "Type of Request" (single-select, one submission per right: Opt-Out and Access unconditionally, Delete gated on RIGHT_TO_DELETE), optional Mobile Advertising ID, and a required "Resident Certification" radio (attesting residency vs. authorized agent). reCAPTCHA badge may require manual solve.
+- [x] dcsinfosys.com
+  - **CAPTCHA solution required**
+  - URL: https://privacy.dcsinfosys.com/Request
+  - Note: Privacy request page. Exercises Access, Delete. Right chosen by checkboxes (one combined submission). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified. The protected-person option covers protected data only; the maintainer will handle it for protected persons if applicable.
+- [x] dealmachine.com
+  - URL: https://privacyrequest.dealmachine.com/remove
+  - Note: Profile removal request. Exercises Delete. One submission covers every right (no request-type chooser). Removal of the profile is treated as deletion. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] decisionlinks.com
   - **CAPTCHA solution required**
   - URL: https://www.decisionlinks.com/legal-pages/your-privacy-choices
@@ -537,6 +920,9 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://submit-irm.trustarc.eu/services/validation/ba81b98f-997d-4216-b4cc-d64cf261b082
   - Note: TrustArc IRM form, same react-select scaffold as ariza.com (container ids `00000000-...-0000000010{01,04,05}` = "I Am" / "Resident of" / "Type of Request"; the request-type options only populate after "Resident of"). Name fields `...1002fn`/`...1002ln`, email `...1003` (ids start with a digit → targeted by xpath). D&B additionally has a "Data Subject Type(s)" checkbox group — "Consumer Data" + "Professional Contact Data" checked, "Business Data" and the per-"Company 1" fields (D-U-N-S number etc.) left blank. One submission per right — Access, Opt-Out, Do Not Sell/Share, Correct unconditional; Delete gated on RIGHT_TO_DELETE. reCAPTCHA v2 manual solve; the TrustArc host can also throw a PerimeterX wall after rapid repeats — retry from a fresh session.
+- [x] donorbureau.com
+  - URL: https://optout.donorbureau.com/optout?source=donorbureau.com
+  - Note: Contact removal form, with an extra checkbox for deletion. Exercises Opt-Out, Delete. Right chosen by checkboxes (one combined submission). Removal of contact information is the opt-out; "Delete Data" adds deletion. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] dspolitical.com
   - **CAPTCHA solution required**
   - URL: https://privacyportal.onetrust.com/webform/2de5f42a-3bbb-4bcf-867b-251b00739ee1/a8b3a307-cdeb-46d5-bb3c-7733424b01ff
@@ -560,6 +946,10 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://www.enformion.com/opt-out/
   - Note: Exercises Opt-Out, Right to Know, Right to Correct, and Right to Delete (gated on RIGHT_TO_DELETE). All forms on one page; each shown via a dropdown. reCAPTCHA Enterprise checkbox — checking it auto-submits the form. Opt-Out and Delete send a verification email the user must click to complete; Correct creates a ticket directly. Correct form requires PHONE_NUMBER, ADDRESS, CITY, STATE, ZIP_CODE (and optionally DATE_OF_BIRTH in YYYY-MM-DD).
+- [x] eprodirect.com
+  - **CAPTCHA solution required**
+  - URL: https://www.eprodirect.com/do-not-sell-my-personal-information/
+  - Note: "Do not sell my personal information" form. Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] epsilon.com
   - **CAPTCHA solution required**
   - URL: https://legal.epsilon.com/dsr
@@ -567,9 +957,16 @@ frequency session.
 - [x] equifax.com
   - URL: https://myprivacy.equifax.com/opt-in-opt-out/personal-info
   - Note: Angular 2-step wizard ("Info" -> "Verify") covering Right to Limit Use of sensitive PI, Opt-Out of sharing/sale, and Opt-In. Ketch cookie banner covers the form — dismissed via aria-label="close banner". State select uses Angular-generated composite option values (e.g. "0: AK") — matched by visible text, not guessed. SSN/ITIN skipped (only LAST_FOUR_SSN available). Scraper fills the Info step and clicks through, but Equifax performs a real-time identity check against actual credit-bureau records before advancing to Verify — placeholder test data gets rejected with a "Please give us a call" page, so the Verify step and whatever right-selection UI lives beyond it could not be observed. A real user's genuine details should pass through; that step onward needs manual completion.
+- [x] everleads.com
+  - URL: https://everleads.com/do-not-sell
+  - Note: Do-not-sell form. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] evs7.com
   - URL: https://www.evs7.com/personal-information-request
   - Note: Contact Form 7 (WordPress). Single submission, rights via checkbox group: Access ("view the information") and Opt-Out ("not be sold") unconditionally; Delete gated on RIGHT_TO_DELETE. State select uses full state names as values. reCAPTCHA is invisible (badge only) and auto-resolves.
+- [x] exactmatch.io
+  - **CAPTCHA solution required**
+  - URL: https://exactmatch.io/legal/opt-out
+  - Note: Data privacy request page. Exercises Access, Opt-Out, Delete. Right chosen by custom dropdown (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] experian.com
   - URL: https://consumerprivacy.experian.com/request
   - Note: Multi-step SPA wizard. Step 1: state `<select>` (set to STATE) → "Make a new request". Step 2: "How do you want to manage your personal data?" — tick every request-type checkbox (Get a copy / Opt out of sale-sharing / Opt out sensitive / Opt out targeted advertising / Correct); "Delete personal information" gated on RIGHT_TO_DELETE; "I'll view it online" radio. Step 3: "Please tell us about yourself" identity form (First/Last, DOB as MM/DD/YYYY, Address/ZIP/City, State prefilled, "lived here 6 months" = Yes, Phone, Email + Confirm Email) — SSN left blank (optional, only a last-4 on file). The scraper drives steps 1-3; the identity-VERIFICATION step after "Save and Continue" (Experian is a credit bureau → knowledge-based / document check) must be done manually. Some paths hand off to crportal.tapad.com (Tapad is an Experian company).
@@ -579,10 +976,18 @@ frequency session.
 - [x] factori.ai
   - Right to Opt-Out URL: https://factori.ai/opt-out/ (embedded Google Form)
   - Note: Opt-out only — Google Form (Name / Email / Country / Mobile Advertising ID / Message). Every other right is email-only (privacy@factori.ai — receipt sent, no real response). No CAPTCHA.
+- [x] feedzai.com
+  - **CAPTCHA solution required**
+  - URL: https://dsr-form.feedzai.cloud/#/dsar
+  - Note: Data subject request form written for the GDPR. Exercises Opt-Out, Delete. Right chosen by checkboxes (one combined submission). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] fetcher.ai
   - Right to Opt-Out URL: https://app.fetcher.ai/opt-out
   - **CAPTCHA solution required**
   - Note: Opt-out only — small Ant-Design form (first name / last name / email) then a reCAPTCHA v2 checkbox. Other rights are email-only (support@fetcher.ai; privacy@fetcher.ai does not exist).
+- [x] fi-navigator.com
+  - **CAPTCHA solution required**
+  - URL: https://dsr.trustsuperset.com/?orgId=aff4e71a-b6d9-43a4-864e-7351e5ab2b2d
+  - Note: TrustSuperset form framed on fi-navigator.com/remove. Exercises Access, Opt-Out, Delete. Right chosen by custom dropdown (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] fideo.ai
   - URL: https://app.fideo.ai/your-privacy-choices
   - Note: Single-select radio wizard (one right per pass): Access, Correct, Do Not Sell, Limit Sharing of Sensitive Data unconditionally; Delete gated on RIGHT_TO_DELETE. Every right requires OTP email/phone verification before any name/address collection — there is no unverified path. Scraper picks the right, confirms country (defaults to US), chooses "Use My Email", and types the email in, but stops before "Send Me A Code" (real email dispatch) regardless of DRY_RUN — the user must click Send, check their inbox, enter the code, and complete whatever form follows manually.
@@ -593,6 +998,14 @@ frequency session.
 - [x] firstorion.com
   - URL: https://privacy.firstorion.com/ (linked only from the footer of an otherwise-unrelated 404 page's "Do Not Sell My Info" link — no direct privacy-request URL exists on the main site)
   - Note: "GET STARTED ONLINE" leads to First/Last/Email/Phone Number (the phone number being opted out — First Orion sells phone/name/address/carrier/line-type data, so the phone number IS the identifying record here), a single-select "What right do you want to exercise?" radio ("opt-out" bundles opt-out-of-sale with deletion, gated on RIGHT_TO_DELETE; "data" is Access, exercised unconditionally), and a required attestation checkbox. The submit button is literally labeled "Send Confirmation" — it sends a real verification email/SMS/call, so this scraper fills the form and stops there regardless of DRY_RUN.
+- [x] fivestarrated.com
+  - **CAPTCHA solution required**
+  - URL: https://www.fivestarrated.com/do-not-sell
+  - Note: Do-not-sell and deletion form. Exercises Opt-Out, Delete. Right chosen by checkboxes (one combined submission). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] flashlabs.ai
+  - **CAPTCHA solution required**
+  - URL: https://www.flashlabs.ai/opt-out-preferences
+  - Note: Complianz opt-out preferences form. Exercises Access, Opt-Out, Delete. Right chosen by checkboxes (one combined submission). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] fmadata.com
   - URL: https://www.fmadata.com/opt-out-requests/new
   - **CAPTCHA solution required**
@@ -601,6 +1014,9 @@ frequency session.
   - Right to Opt-Out URL: https://www.fogdatascience.com/opt-out
   - **CAPTCHA solution required**
   - Note: **California residents only** — the broader "California Consumer Privacy Request Form" (Squarespace) has a required "I confirm that I am a California Resident" toggle (answered Yes). fname/lname/email, a Message request statement, Mobile Advertising ID, and a "Right Requested" checkbox group -> Right to Know + Right to Access + Right to Opt-out unconditionally, Right to Delete gated on RIGHT_TO_DELETE (Right to Limit skipped). reCAPTCHA Enterprise gates submit.
+- [x] foursquare.com
+  - URL: https://foursquare.com/data-requests
+  - Note: Opt-out of sale/sharing keyed on a mobile advertising ID. Exercises Opt-Out. Right chosen by checkboxes (one combined submission). Access and deletion are not on this form. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] fourthwall.tv
   - **CAPTCHA solution required**
   - Right to Opt-Out URL: https://www.fourthwall.tv/donotsellorshare-fourthwall
@@ -609,9 +1025,16 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://my.datasubject.com/Azq9ITU2sQioIKhOV/44046 (embed at https://www.fraiser.org/data-request-form is a near-invisible height:0 iframe with no accessible content in the outer document — go directly to this URL)
   - Note: Osano DataSubject portal (same platform as windfall.com). Jurisdiction auto-detects from STATE. One card/right per pass: Correct, Summarize (Access), Transfer (Portability), Do Not Sell/Share, Don't Use for Advertising, Third Parties Data Sold/Shared With, Opt-Out of Profiling unconditionally; Delete gated on RIGHT_TO_DELETE. "I am submitting this request for" set to "Myself". Cloudflare Turnstile requires manual solve.
+- [x] freewheel.com
+  - **CAPTCHA solution required**
+  - URL: https://www.freewheel.com/do-not-sell-my-information
+  - Note: Do-not-sell form. Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] fullcontact.com
   - URL: https://platform.fullcontact.com/your-privacy-choices
   - Note: Three cards (Access/Do Not Sell or Share/Delete). "Access My Data" first asks country of residence (defaults United States, just click Continue); all three converge on an identity-verification step — "Use My Email" reveals an email field and a "Send Me A Code" button. Sending triggers a real OTP email, so this scraper fills the email and stops there regardless of DRY_RUN; entering the code and continuing must be done manually. Exercises Access and Do Not Sell/Share unconditionally; Delete gated on RIGHT_TO_DELETE.
+- [x] gatewaydata.io
+  - URL: https://www.gatewaydata.io/opt-out
+  - Note: Opt-out page with a name and an email. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] gostrata.com
   - Right to Opt-Out URL: https://www.gostrata.com/do-not-sell-my-personal-information/
   - **CAPTCHA solution required**
@@ -619,6 +1042,10 @@ frequency session.
 - [x] govbackgroundchecks.com
   - TODO: This is just a truthfinder wrapper. Don't try again and remove from the spreadsheet.
   - URL: https://www.govbackgroundchecks.com/opt-out/
+- [x] graph8.com
+  - **CAPTCHA solution required**
+  - URL: https://www.trustsuperset.com/dsrs?orgId=408c45e6-e16c-4fdd-b6ac-876e2e3f9d8f
+  - Note: TrustSuperset form linked from graph8.com/privacy-request; also covers CIENCE and Tenbound. Exercises Access, Opt-Out, Delete. Right chosen by custom dropdown (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] grassrootsanalytics.com
   - **CAPTCHA solution required**
   - URL: https://www.grassrootsanalytics.com/california-consumer-privacy-act-ccpa
@@ -629,6 +1056,9 @@ frequency session.
 - [x] groundtruth.com
   - URL: https://share.hsforms.com/1BoOyoq-ASaS-3zNW4dh5Agnn8aa
   - Note: HubSpot form. No discrete right picker — a free-text Request Details field states which rights to exercise (deletion only mentioned when RIGHT_TO_DELETE is set). MAID is required (location/mobile-ad data company). No CAPTCHA.
+- [x] growbots.com
+  - URL: https://docs.google.com/forms/d/e/1FAIpQLSfsJqs7OCQRQv3b1BkcJ5Sc2w0TO7s7D5rxSo_WMPFLQVLjsQ/viewform?embedded=true
+  - Note: Email opt-out on a Google Form framed on growbots.com. Exercises Opt-Out. One submission covers every right (no request-type chooser). Other requests are made through the site's privacy policy contact. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] growinglibraries.com
   - Only Opt-Out/Delete: https://growinglibraries.com/do-not-sell
   - Note: HubSpot form embedded directly in the page (not an iframe). Fields targeted by `name` (firstname/lastname/address/street_address_2/city/country/zip/email); phone has no `name` attribute so it's targeted by an `id^="phone-"` starts-with selector. Shipping State is a real `<select>` with full state names. Cookie-consent modal ("Decline") must be dismissed first. One combined "opt out of sale + remove data" checkbox, no separate Access request offered. reCAPTCHA v2 checkbox present — **CAPTCHA solution required** in live mode.
@@ -639,9 +1069,17 @@ frequency session.
 - [x] hartehanks.com
   - URL: https://privacy-in-action.hartehanks.com/
   - Note: Custom vt-autocomplete OneTrust portal. Subject type "Individual" via ArrowDown+Enter. Country via ArrowDown+Enter. State via JS native setter + vt-option click (full names). Text fields via JS Angular InputEvent dispatch. Request types are toggle buttons (role=option multi-select). After "Request My Data": infoRequestOptionDSARElement sub-field for which category of data to receive. After "Delete Data": deleteRequestConfirmation sub-field for "Yes". reCAPTCHA v2 manual. Exercises Request My Data (Access), Do Not Sell, Delete (gated).
+- [x] health-union.com
+  - **CAPTCHA solution required**
+  - URL: https://privacyportal.onetrust.com/webform/c402d2db-7536-4212-a23d-ed4a33c1b3b2/e3aec736-7c0a-4313-a3e7-132ff601397a
+  - Note: OneTrust form with dropdown questions and an image CAPTCHA. Exercises Access, Opt-Out, Delete, third-party list. Right chosen by custom dropdown (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] healthcare.com
   - URL: https://www.healthcare.com/data-request/request-form/
   - Note: Server-rendered form, no captcha. Inquiry select is single-select (one submission per right): Access ("Right to know what information is collected") and Opt-Out unconditionally; Delete gated on RIGHT_TO_DELETE. Per the form's own note, identification requires the exact email and phone number previously provided to healthcare.com — only works for an existing customer. Cookie consent banner must be dismissed first.
+- [x] heartbeat.ai
+  - **CAPTCHA solution required**
+  - URL: https://www.heartbeat.ai/optout
+  - Note: Contact removal form. Exercises Delete. One submission covers every right (no request-type chooser). The button reads "Remove", so it is treated as deletion. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] hibu.com
   - URL: https://hibu.com/legal/privacy-form
   - Note: Server-rendered POST form, no captcha. Exercises Access, Opt-Out (Sale/Share), and Delete (gated on RIGHT_TO_DELETE). "Correct my Personal Information" is on the site but requires specifying what to correct — not automated. Visitor type fixed to "Visitor / User of hibu.com or yellowbook.com".
@@ -655,6 +1093,9 @@ frequency session.
 - [x] hubspot.com
   - URL: https://preferences.hubspot.com/?locale=en
   - Note: Same DataGrail Privacy Request Center template as bridg.com/clearbit.com/crunchbase.com/hightouch.com. Unlike hightouch.com there's no combined "Deletion or Opt Out" card or sub-select — only Access/Deletion/Transfer/Update Inaccuracies, no standalone opt-out right offered at all. Relationship dropdown answered "Other". Exercises Access unconditionally; Deletion gated on RIGHT_TO_DELETE. No captcha observed.
+- [x] hunter.io
+  - URL: https://hunter.io/claim?ref=donotsell
+  - Note: "Claim your email address" page; claiming the address removes its data. Exercises Opt-Out, Delete. One submission covers every right (no request-type chooser). Open the link Hunter emails you to finish the claim. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] i-360.com
   - **CAPTCHA solution required**
   - URL: https://privacyportal.onetrust.com/webform/94afa614-d9cb-419b-99f1-20c87afaca7f/7527122f-48fe-46ad-bd59-6d69a33ac4db
@@ -665,11 +1106,18 @@ frequency session.
 - [x] id5.io
   - URL: https://id5-sync.com/privacy/ (linked from id5.io)
   - Note: ID5 Privacy Preference Center — a Vue SPA with three independent, cookie-identity-based sections, each with its own submit button (no shared submit): (1) Opt-out section (#optoutRestButton) — tick "with my ID5 User ID" + "with my Email Address" (reveals #opt-out-email-input) and fill email; MAID left off (only a placeholder ADVERTISING_ID). (2) Delete section — ID5 ID (cookie-prefilled) / MAID / Email; exercised only when RIGHT_TO_DELETE. (3) Know section — Email + "I certify" #know-request-confirm checkbox, then buttons "Know Categories" / "Know Specific Pieces" (Access) / "Do Not Sell My Personal Information". Scraper fills each section and screenshots; the action buttons are clicked only in a live run. No captcha.
+- [x] idatabasesolutions.com
+  - **CAPTCHA solution required**
+  - URL: https://idatabasesolutions.com/personal-information-request-all-other-states/
+  - Note: Personal information request form for all states other than California. Exercises Access, Delete. Right chosen by checkboxes (one combined submission). The one deletion box also stops any sale, so opting out alone is not sent. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] ididata.com
   - Right to Access URL: https://www.ididata.com/personal-information-request/
   - Right to Opt-Out URL: https://www.ididata.com/do-not-sell-my-personal-information/
   - Right to Delete URL: https://www.ididata.com/deletion-request/
   - Note: Salesforce Web-to-Case forms (one per right type). Minnesota supported. Fields: name, address, state (full name), zip, phone, email, last4ss (LAST_FOUR_SSN required), DOB month/day/year selects, lived6Months (Yes), deliveryChoice (email, Access only). hp-prefixed selects are honeypots — left empty. hplegalAgree is a honeypot checkbox — left unchecked. reCAPTCHA v2 manual solve.
+- [x] idmap.ai
+  - URL: https://docs.google.com/forms/d/e/1FAIpQLSe97ktl_72k3zQBng391lnV_Dl-1TPzZEWE_LJti76NJQ928g/viewform
+  - Note: Email opt-out on a Google Form linked from idmap.ai. Exercises Opt-Out. One submission covers every right (no request-type chooser). The form requires a company name; "Not applicable" is entered. A separate mobile advertising ID opt-out on the same site is not automated. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] idstrong.com
   - URL: https://privacyportal-eu.onetrust.com/webform/f6adb000-5a85-4ec1-a631-151c15d9d854/cbee3ef7-0c4c-44c0-b897-a08a9c4c1d62 (embedded on /privacyform/)
   - **CAPTCHA solution required**
@@ -773,6 +1221,9 @@ frequency session.
 - [x] leadpost.com
   - URL: https://client.leadpost.com/PrivacyRequest
   - Note: Server-rendered POST form. Exercises Opt-Out (future data collection), Access (copy of data + list of recipients), and Delete (gated). State requires 2-letter abbreviation. reCAPTCHA v2 requires manual solve before submit. Single submission for all rights.
+- [x] leadzod.com
+  - URL: https://www.leadzod.com/your-privacy-choices
+  - Note: "Your privacy choices" message form on a Wix page. Exercises Access, Opt-Out, Delete. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] learnmore.com
   - URL: https://learnmore.com/privacy-rights/
   - Note: Three inline forms on the privacy-rights page, no CAPTCHA. "Request a Copy of My Data" (Access) — requestDataFirstName / requestDataLastName / requestDataEmail + "Submit Request". "Delete My User Data" (Delete, gated on RIGHT_TO_DELETE) — a single `requestorEmail` field. Each field has a hidden template duplicate, so the scraper fills the first VISIBLE match. "Exert Right to Opt-out" is NOT automated: it navigates away to the "Suppression Center", an email-verification-gated record-search tool (enter email → verification link → search for and suppress your own listing) — nothing fillable end-to-end without a real inbox.
@@ -811,6 +1262,13 @@ frequency session.
   - Request to Know or Delete URL: https://locatesmarter.com/request-to-know-or-delete-my-personal-information/
   - Request to Opt-Out URL: https://locatesmarter.com/request-to-opt-out-do-not-sell-my-personal-information/
   - Note: Two separate Gravity Forms, one per URL. The Know/Delete form's "know" (access) and "delete" checkboxes are both ticked in one combined submission (gated on RIGHT_TO_DELETE for delete); minor/third-party sections skipped (self only). Opt-Out form only has self/minor/third-party toggles — self used. Both use an invisible reCAPTCHA v2 that auto-resolves without a visible challenge, so DRY_RUN is respected and real submission works when DRY_RUN is False. Note: Access requests additionally require a signed identity Declaration emailed/mailed separately before they'll disclose specific data — not automatable, described on-page after submission.
+- [x] lpbrokering.com
+  - URL: https://lpbrokering.com/opt-out
+  - Note: Opt-out form. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] lscmarketinggroup.com
+  - **CAPTCHA solution required**
+  - URL: https://lscmarketinggroup.com/ccpa-form/
+  - Note: Marketing opt-out form. Exercises Opt-Out. One submission covers every right (no request-type chooser). A title is required; "Other" is chosen so none is guessed. The opt-out segment sent is Mailing. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] lsdirect.com
   - URL: https://lsdirect.com/my-personal-information/
   - Note: Elementor form. Checkbox group, one combined submission: "Opt out of sharing" (Opt-Out) + "Request information about the data ..." (Access). Name / address / city / state / zip / email. No CAPTCHA observed.
@@ -830,6 +1288,10 @@ frequency session.
 - [x] malvernmedia.com
   - URL: https://privacyportal.privacypillar.com/dsar/form?formid=6e6ff4b8-2296-4589-ae7f-563fa743ec2d&orgid=369c8ff9-8ffb-4308-8362-f01691e77db8&propid=64c8904f-8bac-4dd9-8e6c-d052be1918a2&status=publish
   - Note: PrivacyPillar Angular portal. Subject type "Other US State Resident" (label click). Request type radios are single-select — one submission per right. Fields: email, first_name, last_name, country (typeahead), address, city, state (typeahead), zip. 6-character alphanumeric image CAPTCHA (name="captchacode") — manual entry per submission in live mode. Exercises Right to Know, Right to Correct, Right to Opt-Out of Sale/Sharing, Right to Opt-Out of Cross-Behavioral Sale/Sharing, Right to Limit Sensitive PI; Delete gated on RIGHT_TO_DELETE.
+- [x] marketingarchitects.com
+  - **CAPTCHA solution required**
+  - URL: https://www.marketingarchitects.com/privacy-policy-choices
+  - Note: Privacy choices form (do not sell or share only). Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] matchbookdata.com
   - URL: https://www.matchbookdata.com/your-privacy-choices/
   - Note: Identifies consumers only by mobile Device ID (Advertising/Installation ID), not name/address — the entire form is just Device ID (ADVERTISING_ID) + Email. No separate control for Opt-Out vs. Deletion vs. Limit-Sensitive-PI; the page describes all three rights but funnels every request through this one form, so it's a single unconditional submission. Cookiebot consent banner dismissed first. No CAPTCHA observed.
@@ -901,6 +1363,13 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://privacyportalde-cdn.onetrust.com/dsarwebform/70b0083d-d519-4ad2-84ca-96b7c5f8e1a9/9810a8bc-e54d-4d70-bac0-5e4d781ef5b9.html
   - Note: OneTrust CDN webform, same template as zetaglobal.com elsewhere in this repo. A prior manual investigation recorded this URL as redirecting to google.com — no longer reproduces, the form now loads normally. "I am a (an)" has no generic consumer option — "Other" used. Country must be filled first to reveal State and "Select Request Type", which (unlike zetaglobal.com) is single-select here — one submission per right: Access unconditionally, Delete gated on RIGHT_TO_DELETE; Correct/Other skipped. BotDetect image CAPTCHA requires manual entry.
+- [x] nyne.ai
+  - **CAPTCHA solution required**
+  - URL: https://nyne.ai/privacy-request-form/
+  - Note: Privacy request form with a request-type dropdown. Exercises Access, Opt-Out, Delete. Right chosen by dropdown (one submission per right). The optional text-message consent is left unselected. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] occulytics.com
+  - URL: https://www.occulytics.com/dnspd
+  - Note: Do-not-sell page. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] onpointdatastrategy.com
   - **CAPTCHA solution required**
   - URL: https://onpointdatastrategy.com/opt-out/
@@ -915,6 +1384,9 @@ frequency session.
 - [x] outbrain.com
   - URL: https://dsr.outbrain.com/recommendations-settings/data-rights/en
   - Note: Device-based privacy portal only. The opt-out toggle operates on the current browser/device (cookie-based) and the "My Data Rights" section requires a stored device profile to function — the Proceed verification modal does not dismiss in headless Chrome without one. No traditional email/name DSAR form exists on this portal. Cannot be meaningfully automated.
+- [x] outkeep.com
+  - URL: https://app.outkeep.com/dont-sell-my-info
+  - Note: Opt-out or delete form. The "website" field is a honeypot and stays empty. Exercises Opt-Out, Delete. Right chosen by checkboxes (one combined submission). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] outlogic.io
   - URL: https://outlogic.io/opt-out-form/
   - Note: Nearly identical to matchbookdata.com elsewhere in this repo (related vendor family) — identifies consumers only by Device ID (ADVERTISING_ID) + email. Page has two Gravity Forms; `gform_2` is the real opt-out form, `gform_3` an unrelated Contact Us form sharing the same generic `input_N` naming — resolved via `gform_2`'s own field ids. `gform_2`'s third field ("Name") is a honeypot (height:0, autocomplete="new-password"), left blank. Cookiebot banner dismissed first. No CAPTCHA on this form. Single unconditional opt-out submission, no request-type selector.
@@ -945,6 +1417,9 @@ frequency session.
   - Right to Access URL: https://www.peoplefinders.com/request-my-info
   - Right to Opt-Out, Delete URL: https://www.peoplefinders.com/opt-out
   - Note: Opt-Out/Delete page is entirely covered by a full-page Cloudflare "Please complete the security challenge" — no content reachable at all, not attempted. Access page loads fine: "Request My Information" opens a 3-step wizard (Request My Info > Verify Identity > Confirmation); step 1 is just a relationship radio (custom-styled, real `<input>` hidden — click the label text via `click_using_js`, not the input) gated by reCAPTCHA v2 before "Continue" advances, so the real identity-verification form on step 2 is never reached. Scraper selects "my own information" and stops there.
+- [x] peoplesearchpro.com
+  - URL: https://peoplesearchpro.com/about/contact/do-not-sell
+  - Note: Do-not-sell (record removal) form. Exercises Opt-Out. One submission covers every right (no request-type chooser). The site confirms the request by email. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] perion.com
   - URL: https://forms.monday.com/forms/2e643e95786ac0c2cdf2dca015d20c68?r=use1
   - Note: Monday.com form. Perion doesn't process direct identifiers, so a MAID (ADVERTISING_ID) is required to locate records. Both dropdowns are Downshift comboboxes whose real `<input>` can't be clicked directly (pydoll ElementNotVisible even though CSS reports visible) — click the input's ancestor `div.triggerWrapper_...` instead. "Request" is single-select despite plural "RIGHT(S)" wording. Text fields also drop their first few keystrokes unless clicked-then-paused before typing. Exercises Access and Opt-out of Sale unconditionally; Delete gated on RIGHT_TO_DELETE. No CAPTCHA observed.
@@ -952,6 +1427,13 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://dsr.trustsuperset.com/?orgId=7b774bc1-608f-8c4c-bb90-453b1540f48b (persistent.id/opt-out embeds this in an iframe — go direct)
   - Note: Trust Superset DSR platform (same as irys.us / brooksim.com). Request Type single-select — one submission per right (see irys.us for the option list; Erasure gated on RIGHT_TO_DELETE, no Access option). This deployment's fields are only first_name/last_name/email/country/region (no maid/address/phone). Cloudflare Turnstile requires a manual solve.
+- [x] phantomdata.io
+  - URL: https://app.phantomdata.io/do-not-sell
+  - Note: Do-not-sell form. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] policeconduct.org
+  - **CAPTCHA solution required**
+  - URL: https://www.policeconduct.org/legal-notice/data-subject-access-request/
+  - Note: Data subject access request form. Exercises Access, Opt-Out, Delete, third-party list. Right chosen by radio button (one submission per right). The law list has no entry for most states, so "Other" is chosen. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] popacta.com
   - **CAPTCHA solution required**
   - URL: https://optout.popacta.com/contact-us
@@ -971,6 +1453,15 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://preqin.com/policies/data-rights (real form is an embedded iframe at https://portals.dporganizer.com/cbf39a0c-c047-4a7b-814d-c9d45754b4af)
   - Note: New platform for this repo — DPOrganizer/DataGuard (Preqin is a BlackRock company). Portal states it's "dedicated to residents of California and Texas" — US State react-select offers ONLY those two; used "California" regardless of persona state, same closest-offered-jurisdiction precedent as reonomy.com/finthrive.com. "Type of request" is a genuinely multi-select react-select (Select all/Deselect all, chips) — all applicable rights in ONE submission, unlike most sites here. Options: Erasure, Data portability, Correction, Know or Access, Opt-out from Cross-Context Behavioral Advertising/Targeted Advertising, Opt-out from Sales of Personal Information. Correction skipped (no concrete inaccuracy to describe); Erasure gated on RIGHT_TO_DELETE, rest unconditional. Required free-text "Additional comments" filled generically. Classic distorted-text image CAPTCHA (not reCAPTCHA/Turnstile) — manual solve required. Platform note: field ids are random per-instance UUIDs, but a stable `data-test="portal-input-N"` attribute identifies each field (0=State, 1=Request Type, 2=Name, 3=Email, 4=Comments) — reusable if this platform reappears.
+- [x] privco.com
+  - URL: https://www.privco.com/privacy-policy/remove
+  - Note: "Your privacy choices" page; only its stop-selling tab is used. Exercises Opt-Out. One submission covers every right (no request-type chooser). Delete, access and correct sit on a second tab and need an emailed confirmation link; not automated. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] prodpro.com
+  - URL: https://app.prodpro.com/privacy-policy-opt-out-form
+  - Note: Privacy policy opt-out form. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] propensity.com
+  - URL: https://www.propensity.com/your-privacy-choices
+  - Note: "Your privacy choices" form; an email address and one checkbox per right. Exercises Access, Opt-Out, Delete. Right chosen by checkboxes (one combined submission). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] propertyradar.com
   - URL: https://privacyportal.onetrust.com/webform/c3eb779a-028a-4045-aefc-ac78be730689/6f6c2bef-b565-4753-adc6-95585d7a9486
   - Note: OneTrust portal. No subject type step — uses "Consumer/Individual" submitter type. Exercises Do Not Sell, Access (Limited States), Correct (Limited States) unconditionally; Delete (Limited States) gated on RIGHT_TO_DELETE. All rights in one submission. State uses formField16DSARElement (autocomplete: ArrowDown+Enter). Phone country code vt-input-5. captchaCode image CAPTCHA. File upload optional (skipped).
@@ -999,10 +1490,17 @@ frequency session.
 - [x] quinstreet.com
   - URL: https://privacy-central.securiti.ai/#/dsr/1b319101-f00c-470f-a7f0-26aa81f057b8
   - Note: New platform for this repo — Securiti.ai (Formio-based). Opt-Out ONLY, no Access/Delete/Correct option exists. "I am submitting a request" answered "For Myself". The state-of-residence picker is split across two separate radio groups (different `name`s) laid out as two table columns ("I am a:" / "continued:") — functionally one combined choice; matched by rendered "{State} Resident" label text, whichever column it's in. Required Certification checkbox (perjury attestation of residency/accuracy) checked — true for a matching persona. CAUTION: Formio component ids embed a random PER-PAGE-LOAD session suffix (e.g. `eqtdwkp-esqnmev` one load, `eqtdwkp-ebrr2rg` the next) — never hardcode that suffix; match by the stable `name` attribute (e.g. `data[certification]`) or visible text instead. Invisible hCaptcha widget (`display:none`) auto-resolves in most cases — no manual solve built in, though it may occasionally challenge.
+- [x] quorum.live
+  - URL: https://app.quorum.live/privacy-request?type=opt_out
+  - Note: Privacy request form with a request-type dropdown. Exercises Access, Opt-Out, Delete. Right chosen by dropdown (one submission per right). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] rayinsights.com
   - **CAPTCHA solution required**
   - URL: https://www.rayinsights.com/privacy-notice/consumer-choice-portal/ (links out to separate Ninja Forms pages: https://www.rayinsights.com/ray-cdp-opt-out-and-delete-request/ and https://www.rayinsights.com/raycdp-data-request/)
   - Note: "RayCDP Consumer Choice Portal" — Opt-out/Delete/Correct share one combined multi-select checkbox form (one submission); Data Request (Access) is a separate form. (A "Consumer Appeal Request" and a Canada-only "Canadian Resident Delete Request" also exist but are out of scope.) Ninja Forms quirk: numeric `nf-field-N` ids differ per page load but plain fields keep a stable `name` (email/fname/lname/address/city/zip/phone) — target by name. State select and the "I affirm I am the consumer..." attestation checkbox have no descriptive name — targeted structurally (the page's only `<select>`; the checkbox tied to that label text). Honeypot `nf-field-hp` left untouched. Attestation checkbox checked (true for a matching persona). reCAPTCHA v2 requires manual solve. Exercises Opt out of marketing and Access unconditionally; Delete my data gated on RIGHT_TO_DELETE; Correct my data left unchecked (no concrete inaccuracy).
+- [x] realintent.co
+  - **CAPTCHA solution required**
+  - URL: https://realintent.fillout.com/t/mkg26nYjCdus
+  - Note: Email opt-out form hosted on Fillout. Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] realsourcedata.com
   - **CAPTCHA solution required**
   - URL: https://www.realsourcedata.com/do-not-sell-my-personal-information
@@ -1023,6 +1521,13 @@ frequency session.
 - [x] resonate.com
   - URL: https://www.resonate.com/submit-consumer-privacy-request/ (form is a lazy-loaded iframe at https://optout-form.reson8.com/)
   - Note: The marketing page's raw HTML has no form fields until its iframe lazy-loads — navigate directly to the iframe src instead. Simple custom form (not OneTrust), no CAPTCHA observed. Fields have no id/name, only class (first_name/last_name/email/state). "Requested Action(s)" is genuinely multi-select (one combined submission): Access to Information and Opt Out of Sale unconditionally; Deletion of My Data gated on RIGHT_TO_DELETE; Limit Use of Sensitive Info/Correct My Data/Port My Data left unchecked. "Designated Agent" checkbox left unchecked. "Resonate Identifier" is a disabled, auto-populate-only field (shows "Resonate Identifier not found" without a Resonate cookie) — not fillable.
+- [x] responseamerica.net
+  - **CAPTCHA solution required**
+  - URL: http://responseamerica.net/donotshare.html
+  - Note: "Do not share" email form. Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] reveliolabs.com
+  - URL: https://www.reveliolabs.com/do-not-sell-my-personal-information
+  - Note: Do-not-sell or share form. Exercises Opt-Out. One submission covers every right (no request-type chooser). The form asks for a LinkedIn URL (LINKEDIN_URL). Its "California resident" box is selected for any privacy-law state, per docs/data/state_privacy_data.md. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] revenuebase.ai
   - URL: https://forms.gle/5Cab6bJcRtqVzAJS8
   - Note: Google Form, DELETION-ONLY ("Data Removal Request Form", no Access/Opt-Out option) — the whole scraper is gated on RIGHT_TO_DELETE. Text inputs/textareas share `jsname="YPqjbf"`, targeted positionally: [1] Email, [2] Full Legal Name, [3] Data Subject's Email, [4] State/Province (plain text, not a dropdown). Country (Q4) is a custom listbox/option combobox — click open, then click the "United States" option by `data-value`. Unlike jobot.com/jungroup.com, this instance's radio/checkbox elements DO carry stable `aria-label`s matching visible text — used directly. Reason checkbox: "Complying with a legal obligation (e.g., GDPR, CCPA, etc.)". Both "Confirmation of Understanding" checkboxes checked (true for a matching persona). Optional other-contact/date/additional-details/satisfaction-rating fields skipped. No CAPTCHA observed.
@@ -1034,6 +1539,10 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://privacy.richmediallc.com/
   - Note: Custom server-rendered form (not OneTrust). Request Type is single-select (the page's own copy says to submit a separate request per right): Opt out of sale/share and Right to know unconditionally; Right to delete gated on RIGHT_TO_DELETE. Limit Sensitive PI/Correct skipped (nothing concrete to describe). Postal Address/City/Zip optional but filled anyway. Cloudflare Turnstile requires manual solve.
+- [x] ripple-roi.com
+  - **CAPTCHA solution required**
+  - URL: https://www.ripple-roi.com/personal-rights-and-request-form
+  - Note: Squarespace personal rights request form. Exercises Access, Delete, third-party list. Right chosen by dropdown (one submission per right). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] risk.lexisnexis.com
   - **CAPTCHA solution required**
   - URL: https://consumer.risk.lexisnexis.com/request#privacy
@@ -1042,9 +1551,17 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://roq.ad/privacy-form (form is a non-frame-busting iframe at https://roqad-privacy.my.onetrust.com/webform/bdcc4a2f-2458-4e17-96c3-cf88f7115dfc/dcc653f1-96d6-4d0f-ba5d-cb7f17fff0aa — shared ROQAD/Zeotap portal)
   - Note: Custom OneTrust portal. "Select request type(s)" is genuinely multi-select (confirmed: picking a second option doesn't deselect the first) — one combined submission: Opt out and Info request unconditionally; Data deletion gated on RIGHT_TO_DELETE; File a complaint skipped. "I am a (an)" answered "Consumer/ Data subject". Country is a vt-autocomplete combobox. Four optional device-id fields (Cookie ID/iOS IDFA/Android AAID/Hashed Email) — this repo's single ADVERTISING_ID filled into AAID (Android) as the closest match; others left blank. reCAPTCHA v2 requires manual solve.
+- [x] roundsky.com
+  - **CAPTCHA solution required**
+  - URL: https://www.roundsky.com/privacy-information-request/
+  - Note: Privacy information request form; some requests are confirmed by an emailed link. Exercises Access, Opt-Out, Delete, third-party list. Right chosen by checkboxes (one combined submission). Name, birth date and declaration fields appear only for some request types. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] rrd.com
   - URL: https://privacyportal.onetrust.com/webform/45e4be25-919b-483f-9f95-12809576a2b3/6e633594-9a81-48bb-97ab-6fb29bf46019
   - Note: OneTrust portal (Valassis, an RRD Company). One submission covers all rights (multi-select). Subject "Consumer". emailDSARElement = communication/reply-to email; formField87DSARElement = consumer email for data lookup (both filled with EMAIL). State (stateDSARElement) appears after Country is selected. Phone country code vt-input-12. Exercises Opt-Out (Do Not Sell, Targeted Advertising, Profiling, Sensitive), Correct, Know (Categories + Specific Pieces), Copy/Access. Delete gated on RIGHT_TO_DELETE. captchaCode image CAPTCHA requires manual entry in live mode.
+- [x] rushmorelabs.com
+  - **CAPTCHA solution required**
+  - URL: https://privacyportal.onetrust.com/webform/94afa614-d9cb-419b-99f1-20c87afaca7f/15a2d192-b093-4c31-9c0d-359cf4394128
+  - Note: OneTrust privacy rights request portal. Exercises Access, Opt-Out, Delete. Right chosen by OneTrust request-type button (one submission per right). Access uses "Know categories": the "specific pieces" choice also demands a signed declaration upload, which is left to the person. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] salutarydata.com
   - Right to Opt-Out URL: https://salutarydata.com/privacy-opt-out-and-disclosure-form/
   - **CAPTCHA solution required**
@@ -1056,6 +1573,10 @@ frequency session.
   - URL: https://40ros1.share-na2.hsforms.com/2vQIxZUeERGOPFcRto1AFgw (the HubSpot share form embedded on /privacy/choices/)
   - **CAPTCHA solution required**
   - Note: HubSpot form via a real (navigable) share-link URL. "I am the individual" radio; first/last name, email, LinkedIn Profile (required -> LINKEDIN_URL), Country combobox, State/Region Code (2-letter). "Privacy Choices" checkbox group (one combined submission): "Request A Copy" (Access) + "Do Not Sell or Share" unconditionally; "Delete" gated on RIGHT_TO_DELETE; Correction / "Limit Use of Sensitive ..." skipped. reCAPTCHA gates submit.
+- [x] sharethis.com
+  - **CAPTCHA solution required**
+  - URL: https://sharethis.com/data-subject-privacy-request/
+  - Note: Data subject request form keyed on an email address. Exercises Opt-Out, Delete. Right chosen by radio button (one submission per right). Access requests go by email to access@sharethis.com; the form covers opt-out and deletion only. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] slashdotmedia.com
   - **CAPTCHA solution required**
   - URL: https://privacyportal.onetrust.com/webform/611e70e2-1994-43ff-b07b-646df870db4b/f4165d65-f39c-4ea5-8628-163090b74137
@@ -1074,6 +1595,16 @@ frequency session.
   - URL: https://sourceitmarketing.com/privacy/
   - **CAPTCHA solution required**
   - Note: The /privacy/ page has two forms; the scraper drives the structured "contact" form. One submission per Subject: "know or access what personal information we are collecting" (Access) + "Opt out of sale or sharing" unconditionally, "Delete personal information" gated on RIGHT_TO_DELETE. reply-email + email-to-investigate + a free-text request in Comments. hCaptcha gates submit. (The page also has a faster email->link "Check/Manage/Delete Data Record" flow.)
+- [x] sourcescrub.com
+  - URL: https://www.sourcescrub.com/legal/do-not-sell-my-personal-information
+  - Note: Do-not-sell form. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] sovrainsight.com
+  - URL: https://app.sovra.ai/opt-out
+  - Note: Opt-out and rights request form. Exercises Access, Delete. Right chosen by radio button (one submission per right). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] specialistsmarketingsolutions.com
+  - **CAPTCHA solution required**
+  - URL: https://specialistsmarketingsolutions.com/do-not-sell-or-share-my-personal-information/
+  - Note: Do-not-sell or share form. Exercises Opt-Out. One submission covers every right (no request-type chooser). The arithmetic "certify" question is left for the person to answer during the CAPTCHA pause. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] specialtycontactdatabases.com
   - Right to Opt-Out URL: https://specialtycontactdatabases.com/do-not-sell/
   - **CAPTCHA solution required**
@@ -1089,6 +1620,12 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://privacyportal.onetrust.com/webform/5cb57702-8ef7-437e-a62b-408fe78cd310/93391c3d-d6c8-45b1-a169-39a0b7f9fb74
   - Note: S&P Global OneTrust webform. Despite the "Select request type(s)" label the request-type `role=listbox` is SINGLE-select and only fully renders after State is set, so it's one full submission per right. Per pass: "Requesting Party" → "I am making a request for myself"; Country → United States; State autocomplete combobox; a request type; "I am a (an)" `role=listbox` (Prospective Employee/Customer/Contractor/Employee — "Customer" as least-wrong); "Does your request involve information found on Panjiva.com?" → "No"; Company Name (required — from COMPANY_NAME); Address/City/Zip; formField29 "For which division within S&P Global ..." → "Not Sure" (a real run may need one per division: S&P Global Ratings / S&P Dow Jones Indices / S&P Global Market Intelligence / S&P Global Platts / S&P Global Corporate / Panjiva / 451 Research / 451 Alliance); picking a request type can reveal a conditional "What information are you looking to access?" free-text field (filled). Exercises Access Data, Do Not Sell my information, Opt-Out of profiling, "Obtain list of specific 3rd parties ...", "Correct or update my data" unconditional; "Delete my data" gated on RIGHT_TO_DELETE. reCAPTCHA v2 manual solve per pass.
+- [x] sprouts.ai
+  - URL: https://sprouts.ai/privacy-request
+  - Note: Removal request by email address; the site emails a confirmation link. Exercises Opt-Out, Delete. One submission covers every right (no request-type chooser). Open the confirmation link in your email to start the request. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] sproutsocial.com
+  - URL: https://sproutsocial.com/do-not-sell/
+  - Note: Do-not-sell or share form. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] spycloud.com
   - **CAPTCHA solution required**
   - URL: https://my.datasubject.com/169m4FTnIOxju2VXg/28523 (Osano form; public entry point is https://spycloud.com/legal/dsar/, which links here)
@@ -1110,6 +1647,12 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://www.steppingblocks.com/personal-information-inquiry
   - Note: Sends an email and tells you to fill out the rest of the form yourself — the scraper just completes this initial HubSpot form (firstname, lastname, email, a "certification" attestation checkbox; field ids carry a per-render GUID so target by name). reCAPTCHA gates submission — filled and left for a manual solve; the emailed follow-up form is not automatable without a real inbox.
+- [x] subgraph.tech
+  - URL: https://subgraph.tech/privacy-choices
+  - Note: Privacy choices form with one checkbox per right. Exercises Access, Opt-Out, Delete. Right chosen by checkboxes (one combined submission). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] swipejobs.com
+  - URL: https://www.swipejobs.com/privacy-center
+  - Note: Privacy center request form with custom dropdowns. Exercises Access, Opt-Out, Delete. Right chosen by custom dropdown (one submission per right). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] swoop.com
   - **CAPTCHA solution required**
   - URL: https://my.datasubject.com/16A0AaT1hE8CL2xPu/19933 (the /your-privacy-choices/ page embeds this Osano DataSubject portal in an iframe — go direct; the page's own Gravity Forms are only a cookie/newsletter widget)
@@ -1132,6 +1675,10 @@ frequency session.
 - [x] techtarget.com
   - URL: https://techtarget.zendesk.com/hc/en-us/requests/new?ticket_form_id=360004852434
   - Note: Zendesk CCPA form. Issue type select first (360004852434 = CCPA). Request Type uses Zendesk "Nesty" tagger widget (hidden input + a.nesty-input trigger + li items with tagger value as id). Open dropdown via JS (nextElementSibling.click()), click li by id for access/optout; for delete expand "Right to be DELETED" nesty-expand li via JS then click sub-option by id. No CAPTCHA. Exercises Access, Opt-Out of Sale/Sharing, Delete (gated).
+- [x] thedatagroup.com
+  - **CAPTCHA solution required**
+  - URL: https://thedatagroup.com/privacy/consumer-optout-request-form/
+  - Note: Ninja Forms consumer opt-out form. Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] thedatatrust.com
   - **CAPTCHA solution required**
   - URL: https://my.datasubject.com/dvx9xrLka0/68954
@@ -1140,6 +1687,10 @@ frequency session.
   - URL: https://www.thebridgecorp.com/opt-out/
   - **CAPTCHA solution required**
   - Note: Same HubSpot form template as withrealcustomers.com, but rendered inline with `bcf_<hash>_` prefixed ids. "State of Residency" -> "California Resident" (only CA / non-CA offered). Checkbox group, one submission: "Request Information" (Access) + "Opt Out" unconditionally, "Delete My Record" gated on RIGHT_TO_DELETE. MAID + declaration + full name. reCAPTCHA gates submit.
+- [x] thinkdatagroup.com
+  - **CAPTCHA solution required**
+  - URL: https://www.thinkdatagroup.com/opt-out-option
+  - Note: Squarespace opt-out form. Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] thomsonreuters.com
   - **CAPTCHA solution required**
   - URL: https://privacyportal.onetrust.com/webform/dbf5ae8a-0a6a-4f4b-b527-7f94d0de6bbc/23dce484-737f-4d47-a389-2e990f683e8c
@@ -1148,9 +1699,16 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://privacyportal.onetrust.com/webform/07e8dc4d-6686-403e-9b11-39fe7347d2f4/2f999bd2-c826-498c-a504-894eaf543b6f
   - Note: Custom OneTrust portal branded for IQVIA (throtle is IQVIA-owned). "Choose your rights here" is a GENUINELY multi-select vt-autocomplete (chips, doesn't deselect) — all applicable rights in ONE combined submission: Access, Opt-out of sale/sharing, Opt-out of targeted advertising, Data portability unconditionally; Delete gated on RIGHT_TO_DELETE. Correct/restrict/revoke-consent/limit-sensitive-info skipped (too narrow, no concrete basis). "Relationship with IQVIA" answered "None". "Your Name" and "Full Address" are single combined fields (not split). State (vt-autocomplete) only renders after Country is set. reCAPTCHA v2 requires manual solve.
+- [x] torusvotersystems.com
+  - URL: https://optout.torusvotersystems.com/
+  - Note: Voter data removal form. Exercises Delete. One submission covers every right (no request-type chooser). "Remove my information" is treated as deletion. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] traackr.com
   - URL: https://www.traackr.com/data-opt-out
   - Note: Formsite embed inside an iframe with a real, populated `src` (reachable via `tab.get_frame()`, same technique as realsourcedata.com's Tally.so embed elsewhere in this repo). Request type is a native single-select — one submission per right: Access unconditionally, Deletion gated on RIGHT_TO_DELETE; Rectification skipped. No CAPTCHA. Gap: the form requires at least one Twitter/Instagram/Facebook handle to validate identity (Traackr identifies people by social presence) — this repo has no social-handle fields to supply, so that part is left blank and submission will likely be rejected without it.
+- [x] tracerfy.com
+  - **CAPTCHA solution required**
+  - URL: https://www.tracerfy.com/privacy-choices
+  - Note: Exercises Access, Opt-Out, Delete. The opt-out has its own short form; access and deletion use the request form. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] trueblueanalytics.org
   - **CAPTCHA solution required**
   - URL: https://trueblueanalytics.org/dont-sell
@@ -1162,6 +1720,9 @@ frequency session.
 - [x] tunnldata.com
   - URL: https://privacy.tunnldata.com/
   - Note: Ethyca/Fides portal. Cards: "Access your data" and "Delete your data and Opt Out of Data Sale" (gated on RIGHT_TO_DELETE). Fields: email, first/last name, addr1, city, state (text), zip; phone optional (phone_num for Access, phone for Delete). No CAPTCHA. Email verification code required after submission. Correct is email-only (privacy_correction@tunnldata.com) — not automated.
+- [x] unifygtm.com
+  - URL: https://www.unifygtm.com/do-not-sell-my-info
+  - Note: Do-not-sell form. Exercises Opt-Out. One submission covers every right (no request-type chooser). Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] upcell.io
   - URL: https://www.upcell.io/data-claim
   - Note: "Request Removal" DSAR form on a Framer site. Fields: "First Name", "Last Name", "email", "phone number", and a "Request Type" `<select>` ("Opt-Out / Delete My Information" / "Data Access" / "Other Privacy Request"). One submission per type — "Data Access" + "Opt-Out / Delete My Information" both exercised. The many extra hidden text inputs (website/company/message/subject/...) are spam traps, left blank. No CAPTCHA observed; the email/phone fields validate format (a business-domain email and a specific phone format may be needed for a live run).
@@ -1189,6 +1750,10 @@ frequency session.
   - **CAPTCHA solution required**
   - URL: https://privacyportal.privacypillar.com/dsar/form?orgid=0c31c814-ea86-461f-8ccb-294f05bc74c3&propid=cc95835d-7719-4336-b0c4-18146e5d000a&formid=4348f332-6917-4566-8c56-6fc9eb57097f&status=publish
   - Note: PrivacyPillar-hosted Angular portal (new platform for this repo). Most text inputs have no id/name — matched by xpath via the nearest ancestor label text. "I am a (an)" answered "User". "Select request type(s)" is, despite the plural wording, actual single-select radios (confirmed via markup) — one submission per right: Data Processing, Data Portability, Opt out, Info Request unconditionally; Data Deletion gated on RIGHT_TO_DELETE; Update Data skipped. Country/State are ngx-bootstrap typeahead comboboxes with stable name attrs. 6-digit distorted-text CAPTCHA requires manual entry.
+- [x] veraset.com
+  - **CAPTCHA solution required**
+  - URL: https://www.veraset.com/legal/do-not-sell-request
+  - Note: Do-not-sell form keyed to a mobile advertising ID. Exercises Access, Opt-Out, Delete, third-party list. Right chosen by checkboxes (one combined submission). Needs ADVERTISING_ID; without one a live submission is rejected. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] verizon.com
   - **CAPTCHA solution required**
   - URL: https://www.verizon.com/about/privacy/privacy-inquiries
@@ -1196,6 +1761,10 @@ frequency session.
 - [x] verve.com
   - URL: https://verve.com/data-subject-request-form/
   - Note: Formidable Forms. "I am a (an)" answered "End-User". "Select request type(s)" is genuinely multi-select checkboxes (confirmed via markup) — Info Request, Data Access, Do Not Sell/Share, Limit Sensitive Info checked unconditionally in one combined submission; Data Deletion gated on RIGHT_TO_DELETE; Correct Data/File a Complaint skipped. Country is free text, not a dropdown. Invisible reCAPTCHA v2 — no manual solve needed.
+- [x] vi.co
+  - **CAPTCHA solution required**
+  - URL: https://vi.co/do-not-sell-or-share-my-personal-information/
+  - Note: Do-not-sell or share form. Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] viantic.com
   - **CAPTCHA solution required**
   - URL: https://privacyportal.onetrust.com/webform/18c06089-a9ec-473c-a6d8-23d20fea46af/43201dea-88d7-44cd-9142-e5b4f485e428
@@ -1206,6 +1775,14 @@ frequency session.
 - [x] vrtcal.com
   - URL: https://www.vrtcal.com/opt-out/
   - Note: This is the ONLY privacy mechanism the site offers — no Access/Delete/Correct exists anywhere. Pure browser-cookie opt-out toggle, no identity fields at all: page shows "YOU ARE CURRENTLY: Not Opted Out"/"Opted Out" and a single "CHANGE OPT-OUT STATUS" link that flips it (confirmed via before/after screenshot). No CAPTCHA. Gated on RIGHT_TO_DELETE (closest fit — no separate unconditional right exists).
+- [x] waypointmetrics.com
+  - **CAPTCHA solution required**
+  - URL: https://www.waypointmetrics.com/opt-out
+  - Note: Squarespace privacy choices form. Exercises Access, Opt-Out, Delete. Right chosen by checkboxes (one combined submission). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
+- [x] wealthfeed.com
+  - **CAPTCHA solution required**
+  - URL: https://portal.wealthfeed.com/opt-out
+  - Note: Opt-out portal. Exercises Opt-Out. One submission covers every right (no request-type chooser). Access, correction and deletion requests go by email to privacy@wealthfeed.com. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] wiland.com
   - Right to Access URL: https://privacyportal.onetrust.com/webform/7567ece3-2d27-4ee0-a506-1153cb7a62b7/a1e6c0c7-b7ff-45f9-9c62-7f1eb47a6e77
   - Right to Opt-Out / Right to Delete URL: https://privacyportal.onetrust.com/webform/7567ece3-2d27-4ee0-a506-1153cb7a62b7/718ad3c3-e1f5-4463-a301-2d6f84938588
@@ -1217,6 +1794,10 @@ frequency session.
 - [x] withrealcustomers.com
   - Right to Opt-Out URL: https://support.withrealcustomers.com/index.php/opt-out/
   - Note: HubSpot form in a src-less iframe (driven via the iframe WebElement). "State of Residency" -> "California Resident" (the form only offers CA / non-CA; chosen per the repo's approach for a persona with an equivalent state privacy law). Checkbox group, one submission: "Request Information" (Access) + "Opt Out" unconditionally, "Delete My Record" gated. A revealed optional identity block (name/city/state/DOB) is filled; the optional driver's-licence and selfie uploads are skipped. No CAPTCHA.
+- [x] wiza.co
+  - **CAPTCHA solution required**
+  - URL: https://wiza.co/optout-contact-info
+  - Note: Contact opt-out form. Exercises Opt-Out. One submission covers every right (no request-type chooser). A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] xcelerated.com
   - **CAPTCHA solution required**
   - Right to Opt-Out URL: https://xcelerated.com/unsubscribe/
@@ -1227,6 +1808,10 @@ frequency session.
 - [x] yobi.ai
   - URL: https://www.yobi.ai/opt-out
   - Note: Custom server-rendered form that posts to HubSpot (field names are HubSpot internal names). All personal fields required: firstname, lastname, email, phone, address, city, state, zip, country, and `date_of_birth__do_not_sell_` — an `<input type="date">`, so DATE_OF_BIRTH (DD/MM/YYYY in `.env`) is converted to YYYY-MM-DD before setting via the value property + input/change events (a raw DD/MM/YYYY silently no-ops). "I am submitting on behalf of" radio → "Myself". "Select the right(s) you want to exercise" is a multi-select checkbox group (one combined submission): Access, Do Not Sell, "Object or Restrict the Processing of My Data", Move My Data unconditional; Delete gated on RIGHT_TO_DELETE; "Correct My Data" skipped. No CAPTCHA observed.
+- [x] zerotoone.ai
+  - **CAPTCHA solution required**
+  - URL: https://www.zerotoone.ai/do-not-sell-my-personal-information
+  - Note: Do-not-sell form that requires a mobile advertising ID. Exercises Opt-Out. One submission covers every right (no request-type chooser). Needs ADVERTISING_ID; without one a live submission is rejected. A live run pauses for a manual CAPTCHA solve. Health check passed with test data on 2026-12-17; never submitted for real, so the confirmation is unverified.
 - [x] zetaglobal.com
   - **CAPTCHA solution required**
   - URL: https://privacyportal-cdn.onetrust.com/dsarwebform/bc2d3301-11a5-4de5-b15e-ce796187a352/d0720d0f-d427-4a7d-a773-5d6793229f15.html

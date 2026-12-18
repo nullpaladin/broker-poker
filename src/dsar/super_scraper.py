@@ -1,5 +1,6 @@
 import asyncio
 import inspect
+import json
 import os
 import random
 import time
@@ -281,11 +282,17 @@ class SuperScraper:
         """Visible text of every element matching ``css`` (e.g. ``"#rights option"``,
         ``"[role=option]"``, ``"fieldset label"``), whitespace-collapsed, blanks dropped.
         Open any dropdown/accordion first. Feed the result to ``audit_rights``."""
+        # Returned as JSON text (an array comes back as a bare object reference), and written without
+        # "function" or "=>", which stop pydoll wrapping the script.
         raw = await js_utils.js_eval(
             tab,
-            f"return Array.from(document.querySelectorAll({css!r})).map(function(e)"
-            "{return (e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim();});",
+            "var labels = [];"
+            f"for (var element of document.querySelectorAll({css!r})) {{"
+            "  labels.push((element.innerText || element.textContent || '').replace(/\\s+/g, ' ').trim());"
+            "}"
+            "return JSON.stringify(labels);",
         )
+        raw = json.loads(raw) if isinstance(raw, str) else []
         return [t for t in (raw or []) if t]
 
     @staticmethod
@@ -440,6 +447,46 @@ class SuperScraper:
             time.sleep(sleep)
 
         await button.click()
+
+    @staticmethod
+    async def fill_fields(tab, fields, *, timeout=BASE_TIMEOUT_IN_SECONDS):
+        """``fields``: {xpath: value}. Sets text inputs, textareas and native <select>s (matched by option
+        text or value) with the events a script-driven form listens for. An empty value is left alone."""
+        for xpath, value in fields.items():
+            if not value:
+                continue
+            element = await tab.find(xpath=xpath, timeout=timeout, raise_exc=False)
+            if not element:
+                print(f"{SuperScraper.OOPS} The field with xpath {xpath} was not found.")
+            elif await js_utils.js_eval(element, "return this.tagName;") == "SELECT":
+                # No "function" or "=>" here: pydoll then fails to wrap the script and "return" is a syntax error.
+                chosen = await js_utils.js_eval(
+                    element,
+                    f"var wanted = {value.lower()!r};"
+                    "for (var option of this.options) {"
+                    "  if (option.text.trim().toLowerCase() === wanted || option.value.toLowerCase() === wanted) {"
+                    "    this.value = option.value;"
+                    "    this.dispatchEvent(new Event('input', {bubbles: true}));"
+                    "    this.dispatchEvent(new Event('change', {bubbles: true}));"
+                    "    return 'chosen';"
+                    "  }"
+                    "}"
+                    "return 'missing';",
+                )
+                if chosen != "chosen":
+                    print(f"{SuperScraper.OOPS} The dropdown option {value!r} was not found at {xpath}.")
+            else:
+                await js_utils.js_set_value(element, value, blur=True)
+
+    @staticmethod
+    async def check_boxes(tab, xpaths, *, timeout=BASE_TIMEOUT_IN_SECONDS):
+        """Select each checkbox or radio button, including custom-styled ones that ignore a normal click."""
+        for xpath in xpaths:
+            element = await tab.find(xpath=xpath, timeout=timeout, raise_exc=False)
+            if element:
+                await js_utils.js_check(element)
+            else:
+                print(f"{SuperScraper.OOPS} The checkbox or radio button with xpath {xpath} was not found.")
 
     @staticmethod
     async def input_text_field(tab, xpath, text, sleep=0, timeout=BASE_TIMEOUT_IN_SECONDS):

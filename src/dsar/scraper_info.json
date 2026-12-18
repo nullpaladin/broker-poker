@@ -75,6 +75,76 @@
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
+  "acquireup": {
+    "URLS": [
+      {
+        "GENERAL": "https://d3b1yz3rpcl3c6.cloudfront.net/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "acres": {
+    "URLS": [
+      {
+        "GENERAL": "https://share.hsforms.com/1805ShC3MSxKnZjQ45UCTswd85s1"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "acronymix": {
+    "URLS": [
+      {
+        "GENERAL": "https://acronymix.com/privacy-request"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "activimpact": {
+    "URLS": [
+      {
+        "GENERAL": "https://rorpartners-privacy.my.onetrust.com/webform/d0cdf2ee-71d9-477a-be86-8a96dceab8ca/863182c1-7a6b-489f-87bd-ef0182b710f4"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Prospective Employee": null,
+      "Customer/Consumer": null,
+      "Employee": null,
+      "Please do not sell my personal information": "RIGHT_TO_OPT_OUT",
+      "Please provide me with access to my personal information": "RIGHT_TO_ACCESS",
+      "Please correct my personal information": null,
+      "Please delete my personal information": "RIGHT_TO_DELETE",
+      "Please do not use my personal information for targeted ads": "RIGHT_TO_OPT_OUT",
+      "Request to know what information was sold or shared, and to/with which categories of third parties": "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "Request to limit the use and disclosure of sensitive personal information": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "acxiom": {
     "URLS": [
       {
@@ -114,6 +184,21 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "adprime": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.adprime.com/us-privacy-rights-request"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "adstradata": {
@@ -156,6 +241,55 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "agedsolarleads": {
+    "URLS": [
+      {
+        "GENERAL": "https://agedsolarleads.com/do-not-sell-or-share-my-information/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "aggknowledge": {
+    "URLS": [
+      {
+        "GENERAL": "https://dsr.trustsuperset.com/?orgId=e0f23855-9ef2-46de-aff1-2c7938b8c8c9"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Right to Erasure": "RIGHT_TO_DELETE",
+      "Right to Rectification": null,
+      "Right to Restrict Processing": null,
+      "Right to Data Portability": "RIGHT_TO_ACCESS",
+      "Right to Not be Subject to Automated Decision-Making": null,
+      "Right to Opt-out of Sales": "RIGHT_TO_OPT_OUT",
+      "Right to Limit Sensitive Personal Information": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "agileed": {
+    "URLS": [
+      {
+        "GENERAL": "https://personalinforequest.agile-ed.com/InfoRequest"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "allantgroup": {
@@ -261,6 +395,52 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "alwaysondata": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.trustsuperset.com/dsrs?orgId=d71eb2bc-1db2-4026-ad0b-43c75b12a7f9"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Right to Erasure": "RIGHT_TO_DELETE",
+      "Right to Rectification": null,
+      "Right to Restrict Processing": null,
+      "Right to Data Portability": "RIGHT_TO_ACCESS",
+      "Right to Not be Subject to Automated Decision-Making": null,
+      "Right to Opt-out of Sales": "RIGHT_TO_OPT_OUT",
+      "Right to Limit Sensitive Personal Information": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "amerilist": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.amerilist.com/data-privacy-rights-request/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Please Select": null,
+      "Request to know what personal information we have about them": "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "Request to access their personal information": "RIGHT_TO_ACCESS",
+      "Request deletion of personal information": "RIGHT_TO_DELETE",
+      "Request to opt out of the sale of personal information": "RIGHT_TO_OPT_OUT",
+      "Authorized Agent Request (where a third party is acting on behalf of the consumer)": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "analytics_iq": {
     "URLS": [
       {
@@ -289,6 +469,19 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "anomalysix": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.anomalysix.com/opt-out"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "applecart": {
@@ -398,6 +591,35 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "attribits": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.attribits.com/do-not-sell"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "atxteaparty": {
+    "URLS": [
+      {
+        "GENERAL": "https://atxteaparty.com/privacy-request"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "audigent": {
     "URLS": [
       {
@@ -443,6 +665,40 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "autoweb": {
+    "URLS": [
+      {
+        "GENERAL": "https://privacyportal.onetrust.com/webform/27aa5d67-8136-4a08-ae4b-9860992e2375/f84362ef-6901-4a8c-9a52-e7b06dbb4e6b"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Consumer": null,
+      "Consumer - Household": null,
+      "Consumer - B2B": null,
+      "Employee/Job Applicant": null,
+      "Minor or Parent/Guardian": null,
+      "Authorized Agent": null,
+      "Vendor": null,
+      "Prospective Customer": null,
+      "Other": null,
+      "Request to Opt-In": null,
+      "Request to Delete Personal Information": "RIGHT_TO_DELETE",
+      "Request to Know - Specific Pieces of Personal Information": "RIGHT_TO_ACCESS",
+      "Request to Know - Categories of Personal Information & Sources": "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "Request to Correct Inaccurate Personal Information": null,
+      "Request to Opt-Out (Do Not Sell or Share My Personal Information": "RIGHT_TO_OPT_OUT",
+      "Request to Limit Use & Disclosure of Sensitive Personal Information": "RIGHT_TO_OPT_OUT",
+      "Appeal a Denied Request": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "awl": {
     "URLS": [
       {
@@ -472,6 +728,32 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "batchdata": {
+    "URLS": [
+      {
+        "GENERAL": "https://batchdata.io/your-privacy-choices"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Send me a portable copy": "RIGHT_TO_ACCESS",
+      "Show me what you have": "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "Delete my information": "RIGHT_TO_DELETE",
+      "Don't sell or share my information": "RIGHT_TO_OPT_OUT",
+      "Don't use it for targeted advertising": "RIGHT_TO_OPT_OUT",
+      "Don't use it for profiling": "RIGHT_TO_OPT_OUT",
+      "Correct something": null,
+      "Covered Person suppression — judges, law enforcement, prosecutors, New Jersey child protective investigators, and their households": null,
+      "Appeal a previous decision": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "bbdirect": {
     "URLS": [
       {
@@ -483,6 +765,57 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "bdex": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.bdex.com/privacy-policy/data-sharing-opt-out/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {
+      "Opt out of sharing my information on the BDEX platform": "RIGHT_TO_OPT_OUT",
+      "Show me what information you have on file about me": "RIGHT_TO_ACCESS"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "beaconterritory": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.beaconterritory.com/privacy-request/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "becausal": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.becausal.com/data-subject-requests"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Access (Know) My Personal Information": "RIGHT_TO_ACCESS",
+      "Delete My Personal Information": "RIGHT_TO_DELETE",
+      "Limit the Use of My Sensitive Personal Information (Precise Location)": "RIGHT_TO_OPT_OUT",
+      "Correct My Personal Information": null,
+      "Other": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "belardiwong": {
@@ -521,6 +854,31 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "bigvillage": {
+    "URLS": [
+      {
+        "GENERAL": "https://privacyportal.onetrust.com/webform/c932354f-213d-43fb-8919-af488348bf01/22b7780c-19e7-4fa6-913a-ecac20c097f0"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Opt out": "RIGHT_TO_OPT_OUT",
+      "Update data": null,
+      "Info request": "RIGHT_TO_ACCESS",
+      "Data deletion": "RIGHT_TO_DELETE",
+      "Object to processing": null,
+      "Data portability": "RIGHT_TO_ACCESS",
+      "Restrict processing": null,
+      "Do not sell my information": "RIGHT_TO_OPT_OUT",
+      "General request": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "billtrust": {
     "URLS": [
       {
@@ -549,6 +907,28 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "bluefireleads": {
+    "URLS": [
+      {
+        "GENERAL": "https://datarights.bluefireleads.com/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Select Reason": null,
+      "Opt-Out of Sale and Use": "RIGHT_TO_OPT_OUT",
+      "Opt-Out of Use of Sensitive Personal Information": "RIGHT_TO_OPT_OUT",
+      "Right to Delete": "RIGHT_TO_DELETE",
+      "Right to Know": "RIGHT_TO_ACCESS",
+      "Right to Correct": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "brandwatch": {
@@ -607,6 +987,32 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "businessregistry": {
+    "URLS": [
+      {
+        "GENERAL": "https://businessregistry.com/opt-out/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "cameo": {
+    "URLS": [
+      {
+        "GENERAL": "https://docs.google.com/forms/u/0/d/e/1FAIpQLSfXFv7PWXMweYnKDXctaOXeaXt4PRFyaOKbSiN70YgLrGXBEw/viewform"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "careerbuilder": {
     "URLS": [
       {
@@ -651,6 +1057,33 @@
     "AUTOMATABLE": false,
     "NOT_AUTOMATABLE_REASON": "submission requires an emailed 8-digit verification code (OTP)"
   },
+  "catchlight": {
+    "URLS": [
+      {
+        "GENERAL": "https://privacyportal.onetrust.com/webform/0eed0401-3fa0-4eac-af40-ebc20bde018d/af289f8b-8d6e-44c1-ae80-89224100613d"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Consumer": null,
+      "Business Relationship with Catchlight": null,
+      "Prospective Business Relationship with Catchlight": null,
+      "Do Not Sell or Share My Personal Information/Opt-Out": "RIGHT_TO_OPT_OUT",
+      "Request to Delete Personal Information": "RIGHT_TO_DELETE",
+      "Request to Know - Categories of Personal Information & Sources": "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "Request to Access - Specific Pieces of Personal Information": "RIGHT_TO_ACCESS",
+      "Request to Correct Personal Information (A Catchlight associate will contact you)": null,
+      "Yes": null,
+      "No": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "censia": {
     "URLS": [
       {
@@ -682,6 +1115,28 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "ciprinting": {
+    "URLS": [
+      {
+        "GENERAL": "https://ciprinting.com/privacy-request/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Select your request...": null,
+      "Confirm & Access My Data": "RIGHT_TO_ACCESS",
+      "Correct My Data": null,
+      "Delete My Data": "RIGHT_TO_DELETE",
+      "Opt Out of Data Sales/Sharing": "RIGHT_TO_OPT_OUT",
+      "Other Request": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "civicelement": {
@@ -802,6 +1257,54 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "commonroom": {
+    "URLS": [
+      {
+        "GENERAL": "https://app.commonroom.io/remove-my-info"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "communityimpact": {
+    "URLS": [
+      {
+        "GENERAL": "https://communityimpact.com/dsr"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Access My Data": "RIGHT_TO_ACCESS",
+      "Delete My Data": "RIGHT_TO_DELETE",
+      "Correct My Data": null,
+      "Opt Out of Sale": "RIGHT_TO_OPT_OUT",
+      "Opt Out of Targeted Advertising": "RIGHT_TO_OPT_OUT",
+      "Opt Out of Profiling": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "complementics": {
+    "URLS": [
+      {
+        "GENERAL": "https://complementics.com/opt-out"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "completemailinglists": {
     "URLS": [
       {
@@ -837,6 +1340,34 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "consumercanvas": {
+    "URLS": [
+      {
+        "GENERAL": "https://privacyportal-eu.onetrust.com/webform/07a2e8c2-346a-4f58-865f-0d56c9baaff5/e6013ecc-3719-4f58-adb1-5121ea4797f8"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "U.S. Consumer": null,
+      "U.S. Former Employee or Applicant": null,
+      "Agent on Behalf of Another U.S. Resident": null,
+      "Opt Out of Sales, Sharing, or Targeted Advertising of My Personal Information": "RIGHT_TO_OPT_OUT",
+      "Limit the Use and Disclosure of My Sensitive Personal Information": "RIGHT_TO_OPT_OUT",
+      "Request to Know/Access My Personal Information": "RIGHT_TO_ACCESS",
+      "Request to Delete My Personal Information": "RIGHT_TO_DELETE",
+      "Request to Correct My Inaccurate Personal Information": null,
+      "Appeal a Prior Privacy Decision": null,
+      "Request to Know/Access My Consumer Health Data": null,
+      "Request to Delete My Consumer Health Data": null,
+      "Opt Out of Processing My Consumer Health Data": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "convergemarketing": {
     "URLS": [
       {
@@ -859,6 +1390,30 @@
       "Delete my personal information": "RIGHT_TO_DELETE",
       "Correct my personal information": null,
       "Other": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "coxautoinc": {
+    "URLS": [
+      {
+        "GENERAL": "https://privacyportal.onetrust.com/webform/f8f92a39-69a1-4fd9-b11e-c1a105cfb5ae/090f97f4-8f8d-4ec8-896a-5f56d4832244?px=&oneTrustWebform=CAI&abc="
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Consumer": null,
+      "Authorized Agent": null,
+      "Right to Know/Access": "RIGHT_TO_ACCESS",
+      "Right to Delete": "RIGHT_TO_DELETE",
+      "Right to Correct Inaccuracies": null,
+      "Right to Opt-Out of Data Sale": "RIGHT_TO_OPT_OUT",
+      "Right to Opt-Out of Targeted Advertising": "RIGHT_TO_OPT_OUT",
+      "Delete and Withdraw Consent to Process My Sensitive Data": null
     },
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
@@ -919,6 +1474,28 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "dataaxle": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.data-axle.com/privacy-rights-request/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Privacy Choice *": null,
+      "Request to opt out of sale/sharing": "RIGHT_TO_OPT_OUT",
+      "Request to correct inaccuracies": null,
+      "Request to delete": "RIGHT_TO_DELETE",
+      "Request to access": "RIGHT_TO_ACCESS",
+      "Request to limit use/disclosure of sensitive personal information": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "databaseusa": {
@@ -1019,6 +1596,37 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "dcsinfosys": {
+    "URLS": [
+      {
+        "GENERAL": "https://privacy.dcsinfosys.com/Request"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Access my data or get a copy": "RIGHT_TO_ACCESS",
+      "Delete my data": "RIGHT_TO_DELETE",
+      "Report an inaccuracy": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "dealmachine": {
+    "URLS": [
+      {
+        "GENERAL": "https://privacyrequest.dealmachine.com/remove"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "decisionlinks": {
@@ -1191,6 +1799,22 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "donorbureau": {
+    "URLS": [
+      {
+        "GENERAL": "https://optout.donorbureau.com/optout?source=donorbureau.com"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Email confirmation of my request": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "dspolitical": {
     "URLS": [
       {
@@ -1286,6 +1910,19 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "eprodirect": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.eprodirect.com/do-not-sell-my-personal-information/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "epsilon": {
     "URLS": [
       {
@@ -1314,6 +1951,19 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "everleads": {
+    "URLS": [
+      {
+        "GENERAL": "https://everleads.com/do-not-sell"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "evs7": {
     "URLS": [
       {
@@ -1329,6 +1979,29 @@
       "I request to view the information that you have about me.": "RIGHT_TO_ACCESS",
       "I request that any information about me will not be sold to anyone.": "RIGHT_TO_OPT_OUT",
       "I request that you delete any information about me.": "RIGHT_TO_DELETE"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "exactmatch": {
+    "URLS": [
+      {
+        "GENERAL": "https://exactmatch.io/legal/opt-out"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Opt-out of sale or sharing of personal information": "RIGHT_TO_OPT_OUT",
+      "Delete my personal information": "RIGHT_TO_DELETE",
+      "Access / receive a copy of my personal information": "RIGHT_TO_ACCESS",
+      "Correct inaccurate personal information": null,
+      "Opt-out of targeted advertising / profiling": "RIGHT_TO_OPT_OUT",
+      "Limit use of sensitive personal information": "RIGHT_TO_OPT_OUT",
+      "Other": null
     },
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
@@ -1397,6 +2070,23 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "feedzai": {
+    "URLS": [
+      {
+        "GENERAL": "https://dsr-form.feedzai.cloud/#/dsar"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "The right to erasure/deletion": "RIGHT_TO_DELETE",
+      "The right to object": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "fetcher": {
     "URLS": [
       {
@@ -1432,6 +2122,29 @@
     "AUTOMATABLE": false,
     "NOT_AUTOMATABLE_REASON": "every right requires an email/phone OTP before any data is submitted"
   },
+  "finavigator": {
+    "URLS": [
+      {
+        "GENERAL": "https://dsr.trustsuperset.com/?orgId=aff4e71a-b6d9-43a4-864e-7351e5ab2b2d"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Right to Erasure": "RIGHT_TO_DELETE",
+      "Right to Rectification": null,
+      "Right to Restrict Processing": null,
+      "Right to Data Portability": "RIGHT_TO_ACCESS",
+      "Right to Not be Subject to Automated Decision-Making": null,
+      "Right to Opt-out of Sales": "RIGHT_TO_OPT_OUT",
+      "Right to Limit Sensitive Personal Information": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "finthrive": {
     "URLS": [
       {
@@ -1460,6 +2173,45 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "fivestarrated": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.fivestarrated.com/do-not-sell"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Delete My Personal Information": "RIGHT_TO_DELETE",
+      "Do Not Sell My Personal Information": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "flashlabs": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.flashlabs.ai/opt-out-preferences"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Request for access": "RIGHT_TO_ACCESS",
+      "Right to Data Portability": "RIGHT_TO_ACCESS",
+      "Right to be Forgotten": "RIGHT_TO_DELETE",
+      "Global opt-out from selling and sharing my personal information and limiting the use or disclosure of sensitive personal information.": "RIGHT_TO_OPT_OUT",
+      "Do not sell my personal information for cross-context behavioral advertising": "RIGHT_TO_OPT_OUT",
+      "Limit the use of my sensitive personal information": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "fmadata": {
@@ -1494,6 +2246,19 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "foursquare": {
+    "URLS": [
+      {
+        "GENERAL": "https://foursquare.com/data-requests"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "fourthwall": {
@@ -1534,6 +2299,19 @@
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
+  "freewheel": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.freewheel.com/do-not-sell-my-information"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "fullcontact": {
     "URLS": [
       {
@@ -1554,6 +2332,19 @@
     "AUTOMATABLE": false,
     "NOT_AUTOMATABLE_REASON": "identity verification sends a real email OTP that must be entered to continue"
   },
+  "gatewaydata": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.gatewaydata.io/opt-out"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "gostrata": {
     "URLS": [
       {
@@ -1566,6 +2357,29 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "graph8": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.trustsuperset.com/dsrs?orgId=408c45e6-e16c-4fdd-b6ac-876e2e3f9d8f"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Right to Erasure": "RIGHT_TO_DELETE",
+      "Right to Rectification": null,
+      "Right to Restrict Processing": null,
+      "Right to Data Portability": "RIGHT_TO_ACCESS",
+      "Right to Not be Subject to Automated Decision-Making": null,
+      "Right to Opt-out of Sales": "RIGHT_TO_OPT_OUT",
+      "Right to Limit Sensitive Personal Information": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "grassrootsanalytics": {
@@ -1611,6 +2425,19 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "growbots": {
+    "URLS": [
+      {
+        "GENERAL": "https://docs.google.com/forms/d/e/1FAIpQLSfsJqs7OCQRQv3b1BkcJ5Sc2w0TO7s7D5rxSo_WMPFLQVLjsQ/viewform?embedded=true"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "growinglibraries": {
@@ -1687,6 +2514,45 @@
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
+  "healthunion": {
+    "URLS": [
+      {
+        "GENERAL": "https://privacyportal.onetrust.com/webform/c402d2db-7536-4212-a23d-ed4a33c1b3b2/e3aec736-7c0a-4313-a3e7-132ff601397a"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Requesting my own Personal Information.": null,
+      "An authorized agent making a request on behalf of someone else.": null,
+      "Access My Personal Information": "RIGHT_TO_ACCESS",
+      "Correct My Personal Information": null,
+      "Delete My Personal Information": "RIGHT_TO_DELETE",
+      "Obtain my information in a Portable Format": "RIGHT_TO_ACCESS",
+      "Obtain a list of the third parties to whom we have disclosed Personal Information.": "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "Appeal a previous decision on a request.": null,
+      "Opt-Out - Do Not Share or Sell My Personal Information (includes opting out of targeted advertising cookies)": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "heartbeat": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.heartbeat.ai/optout"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "hibu": {
     "URLS": [
       {
@@ -1749,6 +2615,20 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "hunter": {
+    "URLS": [
+      {
+        "GENERAL": "https://hunter.io/claim?ref=donotsell"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "i-360": {
     "URLS": [
       {
@@ -1794,6 +2674,20 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "idatabasesolutions": {
+    "URLS": [
+      {
+        "GENERAL": "https://idatabasesolutions.com/personal-information-request-all-other-states/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "ididata": {
     "URLS": [
       {
@@ -1813,6 +2707,19 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "idmap": {
+    "URLS": [
+      {
+        "GENERAL": "https://docs.google.com/forms/d/e/1FAIpQLSe97ktl_72k3zQBng391lnV_Dl-1TPzZEWE_LJti76NJQ928g/viewform"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "idstrong": {
@@ -2274,6 +3181,21 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "leadzod": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.leadzod.com/your-privacy-choices"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "learnmore": {
     "URLS": [
       {
@@ -2437,6 +3359,32 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "lpbrokering": {
+    "URLS": [
+      {
+        "GENERAL": "https://lpbrokering.com/opt-out"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "lscmarketinggroup": {
+    "URLS": [
+      {
+        "GENERAL": "https://lscmarketinggroup.com/ccpa-form/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "lsdirect": {
     "URLS": [
       {
@@ -2537,6 +3485,19 @@
       "Right to Delete": "RIGHT_TO_DELETE"
     },
     "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "marketingarchitects": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.marketingarchitects.com/privacy-policy-choices"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "matchbookdata": {
@@ -2841,6 +3802,42 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "nyne": {
+    "URLS": [
+      {
+        "GENERAL": "https://nyne.ai/privacy-request-form/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Select a request type": null,
+      "Do Not Sell or Share My Personal Information": "RIGHT_TO_OPT_OUT",
+      "Limit the Use of My Sensitive Personal Information": "RIGHT_TO_OPT_OUT",
+      "Delete My Personal Information": "RIGHT_TO_DELETE",
+      "Access My Personal Information": "RIGHT_TO_ACCESS",
+      "Correct My Personal Information": null,
+      "Other Privacy Request": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "occulytics": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.occulytics.com/dnspd"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "onpointdatastrategy": {
     "URLS": [
       {
@@ -2897,6 +3894,20 @@
       "Other Privacy Inquiry – Contact our DPO": null
     },
     "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "outkeep": {
+    "URLS": [
+      {
+        "GENERAL": "https://app.outkeep.com/dont-sell-my-info"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "outlogic": {
@@ -3013,6 +4024,19 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "peoplesearchpro": {
+    "URLS": [
+      {
+        "GENERAL": "https://peoplesearchpro.com/about/contact/do-not-sell"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "perion": {
     "URLS": [
       {
@@ -3055,6 +4079,19 @@
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
+  "phantomdata": {
+    "URLS": [
+      {
+        "GENERAL": "https://app.phantomdata.io/do-not-sell"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "placeiq": {
     "URLS": [
       {
@@ -3068,6 +4105,33 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "policeconduct": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.policeconduct.org/legal-notice/data-subject-access-request/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Access my personal information": "RIGHT_TO_ACCESS",
+      "Know what information is being collected from me": "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "Have my information deleted": "RIGHT_TO_DELETE",
+      "Opt out of having my data sold to third parties": "RIGHT_TO_OPT_OUT",
+      "Opt out of having my data shared for cross-context behavioral advertising": "RIGHT_TO_OPT_OUT",
+      "Limit the use and disclosure of my sensitive personal information": "RIGHT_TO_OPT_OUT",
+      "Opt in to the sale of my personal data": null,
+      "Fix inaccurate information": null,
+      "Receive a copy of my personal information": null,
+      "Other (please specify in the comment box below)": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "popacta": {
@@ -3139,6 +4203,52 @@
       "Know or Access": "RIGHT_TO_ACCESS",
       "Opt-out from Cross-Context Behavioral Advertising or Targeted Advertising": "RIGHT_TO_OPT_OUT",
       "Opt-out from Sales of Personal Information": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "privco": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.privco.com/privacy-policy/remove"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "prodpro": {
+    "URLS": [
+      {
+        "GENERAL": "https://app.prodpro.com/privacy-policy-opt-out-form"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "propensity": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.propensity.com/your-privacy-choices"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "To access my personal information.": "RIGHT_TO_ACCESS",
+      "To delete my personal information.": "RIGHT_TO_DELETE",
+      "To opt out of the ‘sale’ or ‘share’ of my personal information.": "RIGHT_TO_OPT_OUT",
+      "To limit the use and disclosure of my sensitive personal information.": "RIGHT_TO_OPT_OUT"
     },
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
@@ -3275,6 +4385,30 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "quorum": {
+    "URLS": [
+      {
+        "GENERAL": "https://app.quorum.live/privacy-request?type=opt_out"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Select…": null,
+      "Know / access the personal information you hold about me": "RIGHT_TO_ACCESS",
+      "Delete my personal information": "RIGHT_TO_DELETE",
+      "Correct my personal information": null,
+      "Opt out of the sale or sharing of my personal information": "RIGHT_TO_OPT_OUT",
+      "Limit use of my sensitive personal information": "RIGHT_TO_OPT_OUT",
+      "Opt out of automated decision-making (ADMT)": "RIGHT_TO_OPT_OUT",
+      "Other": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "rayinsights": {
     "URLS": [
       {
@@ -3291,6 +4425,19 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "realintent": {
+    "URLS": [
+      {
+        "GENERAL": "https://realintent.fillout.com/t/mkg26nYjCdus"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "realsourcedata": {
@@ -3378,6 +4525,32 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "responseamerica": {
+    "URLS": [
+      {
+        "GENERAL": "http://responseamerica.net/donotshare.html"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "reveliolabs": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.reveliolabs.com/do-not-sell-my-personal-information"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "revenuebase": {
     "URLS": [
       {
@@ -3427,6 +4600,29 @@
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
+  "rippleroi": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.ripple-roi.com/personal-rights-and-request-form"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Select an option": null,
+      "Removal of personal information": "RIGHT_TO_DELETE",
+      "Correction of personal information": null,
+      "Access to personal information you have about me": "RIGHT_TO_ACCESS",
+      "Information about how Ripple On Impact uses your personal information": null,
+      "Identification of the categories of personal information you have about me or that you have disclosed to third parties": null,
+      "Identification of the third parties or categories of third parties to whom you have disclosed my personal information": "RIGHT_TO_LIST_OF_THIRD_PARTIES"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "risk_lexisnexis": {
     "URLS": [
       {
@@ -3457,6 +4653,29 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "roundsky": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.roundsky.com/privacy-information-request/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Access: specific pieces of information": "RIGHT_TO_ACCESS",
+      "Opt-out of sale/sharing": "RIGHT_TO_OPT_OUT",
+      "Deletion": "RIGHT_TO_DELETE",
+      "Know categories of information": "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "Correct inaccurate information": null,
+      "Appeal a previous decision": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "rrd": {
     "URLS": [
       {
@@ -3471,6 +4690,37 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "rushmorelabs": {
+    "URLS": [
+      {
+        "GENERAL": "https://privacyportal.onetrust.com/webform/94afa614-d9cb-419b-99f1-20c87afaca7f/15a2d192-b093-4c31-9c0d-359cf4394128"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Consumer": null,
+      "Authorized Agent": null,
+      "Power of Attorney": null,
+      "Know categories of personal data": "RIGHT_TO_ACCESS",
+      "Know specific pieces of personal data": null,
+      "Update/correct personal data": null,
+      "Erase personal data": "RIGHT_TO_DELETE",
+      "Object/restrict processing of personal data": null,
+      "File a complaint regarding personal data": null,
+      "Object to automated individual decision making": null,
+      "Obtain personal data to transmit to a third-party": null,
+      "Raise concerns or ask questions about personal data": null,
+      "Opt-out of sale or sharing of personal information": "RIGHT_TO_OPT_OUT",
+      "Limit Use / Disclosure of Sensitive Personal Information": "RIGHT_TO_OPT_OUT",
+      "Appeal previously denied request": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "salutarydata": {
@@ -3514,6 +4764,24 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "sharethis": {
+    "URLS": [
+      {
+        "GENERAL": "https://sharethis.com/data-subject-privacy-request/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Opt-out of our use of your hashed email address (HEM) for ad targeting, profiling and/or sale/share.": "RIGHT_TO_OPT_OUT",
+      "Delete your personal data under applicable privacy laws, which will also result in the opt-out of our use of your hashed email address for ad targeting, profiling and/or sale/share.": "RIGHT_TO_DELETE",
+      "Correct your personal data under applicable privacy laws. We treat any request to correct as a request to delete.": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "slashdotmedia": {
@@ -3574,6 +4842,46 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "sourcescrub": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.sourcescrub.com/legal/do-not-sell-my-personal-information"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "sovrainsight": {
+    "URLS": [
+      {
+        "GENERAL": "https://app.sovra.ai/opt-out"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "specialistsmarketingsolutions": {
+    "URLS": [
+      {
+        "GENERAL": "https://specialistsmarketingsolutions.com/do-not-sell-or-share-my-personal-information/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "specialtycontactdatabases": {
@@ -3643,6 +4951,33 @@
       "Delete my data": "RIGHT_TO_DELETE"
     },
     "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "sprouts": {
+    "URLS": [
+      {
+        "GENERAL": "https://sprouts.ai/privacy-request"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "sproutsocial": {
+    "URLS": [
+      {
+        "GENERAL": "https://sproutsocial.com/do-not-sell/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "spycloud": {
@@ -3717,6 +5052,43 @@
     "RIGHTS": [],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "subgraph": {
+    "URLS": [
+      {
+        "GENERAL": "https://subgraph.tech/privacy-choices"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "swipejobs": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.swipejobs.com/privacy-center"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Get a copy of my information, correct it or port it": "RIGHT_TO_ACCESS",
+      "Delete my information": "RIGHT_TO_DELETE",
+      "Opt out of the sale or sharing of my information": "RIGHT_TO_OPT_OUT",
+      "Remove me from candidate search results": null,
+      "Object to how you use my information": null,
+      "Something else": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "swoop": {
@@ -3837,6 +5209,19 @@
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
+  "thedatagroup": {
+    "URLS": [
+      {
+        "GENERAL": "https://thedatagroup.com/privacy/consumer-optout-request-form/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "thedatatrust": {
     "URLS": [
       {
@@ -3851,6 +5236,19 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "thinkdatagroup": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.thinkdatagroup.com/opt-out-option"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "thomsonreuters": {
@@ -3901,6 +5299,19 @@
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
+  "torusvotersystems": {
+    "URLS": [
+      {
+        "GENERAL": "https://optout.torusvotersystems.com/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "traackr": {
     "URLS": [
       {
@@ -3913,6 +5324,27 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "tracerfy": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.tracerfy.com/privacy-choices"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Access — get a copy of the information we hold about me": "RIGHT_TO_ACCESS",
+      "Deletion — delete the information we hold about me": "RIGHT_TO_DELETE",
+      "Correction — fix information that is inaccurate": null,
+      "Appeal — appeal our decision on an earlier request": null,
+      "Select a request type": null
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
   "trueblueanalytics": {
@@ -3962,6 +5394,19 @@
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": false,
     "NOT_AUTOMATABLE_REASON": "the form emails a verification code that must be entered mid-run to proceed"
+  },
+  "unifygtm": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.unifygtm.com/do-not-sell-my-info"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
   },
   "upcell": {
     "URLS": [
@@ -4084,6 +5529,28 @@
     "HEALTH_CHECK_STATUS": "AUDITED",
     "AUTOMATABLE": true
   },
+  "veraset": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.veraset.com/legal/do-not-sell-request"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {
+      "Right to access": "RIGHT_TO_ACCESS",
+      "Right to know": "RIGHT_TO_LIST_OF_THIRD_PARTIES",
+      "Deletion": "RIGHT_TO_DELETE",
+      "Opt Out": "RIGHT_TO_OPT_OUT",
+      "Limited use of sensitive information": "RIGHT_TO_OPT_OUT"
+    },
+    "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
   "verizon": {
     "URLS": [
       {
@@ -4114,6 +5581,19 @@
     ],
     "OPTIONS": {},
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
+    "AUTOMATABLE": true
+  },
+  "vi": {
+    "URLS": [
+      {
+        "GENERAL": "https://vi.co/do-not-sell-or-share-my-personal-information/"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "viantic": {
@@ -4159,6 +5639,34 @@
       "CHANGE OPT-OUT STATUS": "RIGHT_TO_OPT_OUT"
     },
     "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "waypointmetrics": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.waypointmetrics.com/opt-out"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_ACCESS",
+      "RIGHT_TO_OPT_OUT",
+      "RIGHT_TO_DELETE"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
+  "wealthfeed": {
+    "URLS": [
+      {
+        "GENERAL": "https://portal.wealthfeed.com/opt-out"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "wiland": {
@@ -4217,6 +5725,19 @@
     "HEALTH_CHECK_STATUS": "NEEDS_LIVE_CAPTURE",
     "AUTOMATABLE": true
   },
+  "wiza": {
+    "URLS": [
+      {
+        "GENERAL": "https://wiza.co/optout-contact-info"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
+    "AUTOMATABLE": true
+  },
   "xcelerated": {
     "URLS": [
       {
@@ -4265,6 +5786,19 @@
       "Correct My Data": null
     },
     "HEALTH_CHECK_STATUS": "AUDITED",
+    "AUTOMATABLE": true
+  },
+  "zerotoone": {
+    "URLS": [
+      {
+        "GENERAL": "https://www.zerotoone.ai/do-not-sell-my-personal-information"
+      }
+    ],
+    "RIGHTS": [
+      "RIGHT_TO_OPT_OUT"
+    ],
+    "OPTIONS": {},
+    "HEALTH_CHECK_STATUS": "NO_RIGHTS_CHOOSER",
     "AUTOMATABLE": true
   },
   "zetaglobal": {
